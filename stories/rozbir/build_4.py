@@ -9,7 +9,7 @@ def F(s,wt):
     f=ImageFont.truetype(f'{R}/styl/fonts/Montserrat%5Bwght%5D.ttf',s*SC); f.set_variation_by_axes([wt]); return f
 from PIL import ImageOps
 U='/root/.claude/uploads/84abb0c0-1836-508d-a6e5-85eb4ec488ae'
-src=ImageOps.exif_transpose(Image.open(f'{U}/5daf3d0c-image.jpg')).convert('RGB')
+src=ImageOps.exif_transpose(Image.open(f'{U}/0036fad9-image.jpg')).convert('RGB')
 r=max(W/src.width,H/src.height); src=src.resize((int(src.width*r),int(src.height*r)),Image.LANCZOS)
 x=(src.width-W)//2; y=(src.height-H)//2; src=src.crop((x,y,x+W,y+H))
 bg=src.filter(ImageFilter.GaussianBlur(45)); bg=Image.blend(bg,Image.new('RGB',(W,H),(250,244,245)),0.5)
