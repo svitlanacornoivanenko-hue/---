@@ -21,15 +21,4 @@ im=block(fit(f'{U}/a1161bef-image.jpg'),165,[(1,'Дівчат, відкрию в
 # 3
 BOLD=F(54,700); REG=F(44,400)
 im=block(fit(f'{U}/dddc4e07-image.jpg'),150,[(1,'Хочеш, щоб твоя сторінка',None),(1,'*приводила клієнток*?',None),(0,'Зроблю безкоштовний розбір сторінок',None),(0,'для перших 3 майстрів — прямо тут','✨')],120); sv(im,3)
-# 4 blurred
-import numpy as np
-yy,xx=np.mgrid[0:H,0:W]; d=np.sqrt(((xx-W/2)/W)**2+((yy-H*0.45)/H)**2)
-v=np.clip(58-40*d,30,60); bg=Image.fromarray(np.dstack([v,v,v*1.04]).astype(np.uint8))
-BOLD=F(60,700); REG=F(47,400)
-im=block(bg,520,[(1,'Що розберу:',None)],0)
-y=650
-for t in ['•  шапку профілю й опис','•  аватарку та актуальні','•  стрічку: фото, відео, обкладинки','•  що змінити вже сьогодні']:
-    im,y=tx(im,y,'',t,None,cx=150,mw=1000,align='l',shade=0); y-=8
-im=block(im,1020,[(1,'Пиши *«РОЗБІР»* у дірект',None)],0)
-im=block(im,1110,[(0,'Беру лише *перших 3*','💌')],0)
-sv(im,4); print('ok')
+print('ok')  # 4 сторі будує build_4.py
