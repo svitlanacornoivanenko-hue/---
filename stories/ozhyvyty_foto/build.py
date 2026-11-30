@@ -21,11 +21,11 @@ BOLD=F(54,700)
 im=block(Image.open(f'{OUT}/src_1.png').convert('RGB'),125,[(1,'Зняла відео, але воно',None),(1,'вийшло *не таким*, як хотілося?',None),(0,'Буває з кожною з нас','🙈')],110); sv(im,1)
 # 2
 BOLD=F(58,700)
-im=block(fit(f'{U}/88c04fdc-image.jpg'),1450,[(1,'У такому випадку',None),(1,'завжди допоможуть *фото*',None),(0,'Не поспішай видаляти кадри','📸')],110); sv(im,2)
+im=block(fit(f'{U}/3f944fe2-image.jpg'),1450,[(1,'У такому випадку',None),(1,'завжди допоможуть *фото*',None),(0,'Не поспішай видаляти кадри','📸')],110); sv(im,2)
 # 3
 cv=Image.open(f'{R}/cover/oblozhka_ozhyvyty_foto.jpg').convert('RGB')
 bg=cv.filter(ImageFilter.GaussianBlur(45)); bg=Image.blend(bg,Image.new('RGB',(1080,1920),(28,22,24)),0.38)
-w=560; h=int(cv.height*w/cv.width); card=cv.resize((w,h),Image.LANCZOS); x0=(1080-w)//2; y0=700
+w=700; h=int(cv.height*w/cv.width); card=cv.resize((w,h),Image.LANCZOS); x0=(1080-w)//2; y0=500
 sh=Image.new('L',(1080,1920),0); ImageDraw.Draw(sh).rounded_rectangle((x0,y0+16,x0+w,y0+h+16),radius=40,fill=150); sh=sh.filter(ImageFilter.GaussianBlur(30))
 bg=Image.composite(Image.new('RGB',(1080,1920),(0,0,0)),bg,sh)
 m=Image.new('L',(w,h),0); ImageDraw.Draw(m).rounded_rectangle((0,0,w-1,h-1),radius=40,fill=255); bg.paste(card,(x0,y0),m)
