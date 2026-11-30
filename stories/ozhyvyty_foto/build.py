@@ -17,11 +17,11 @@ BOLD=F(58,700); REG=F(47,400)
 OUT=f'{R}/stories/ozhyvyty_foto'
 BOLD=F(58,700); REG=F(47,400)
 # 1
-BOLD=F(54,700)
-im=block(Image.open(f'{OUT}/src_1.png').convert('RGB'),125,[(1,'Зняла відео, але воно',None),(1,'вийшло *не таким*, як хотілося?',None),(0,'Буває з кожною з нас','🙈')],110); sv(im,1)
+BOLD=F(68,700)
+im=block(Image.open(f'{OUT}/src_1.png').convert('RGB'),125,[(1,'*Знайомо?*',None),(0,'Зняла відео, а воно вийшло',None),(0,'не таким, як ти хотіла','🙈')],110); sv(im,1)
 # 2
 BOLD=F(58,700)
-im=block(fit(f'{R}/stories/ozhyvyty_foto/src_2.jpg'),250,[(1,'У такому випадку',None),(1,'завжди допоможуть *фото*',None),(0,'Не поспішай видаляти кадри','📸')],110); sv(im,2)
+im=block(fit(f'{R}/stories/ozhyvyty_foto/src_2.jpg'),250,[(1,'У такому випадку',None),(1,'завжди допоможуть *фото*',None),(0,'Тому обов’язково роби не тільки',None),(0,'відео, а й фото своєї роботи','📸')],110); sv(im,2)
 # 3
 cv=Image.open(f'{R}/cover/oblozhka_ozhyvyty_foto.jpg').convert('RGB')
 bg=cv.filter(ImageFilter.GaussianBlur(45)); bg=Image.blend(bg,Image.new('RGB',(1080,1920),(28,22,24)),0.38)
