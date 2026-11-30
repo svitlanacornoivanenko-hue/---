@@ -18,10 +18,10 @@ OUT=f'{R}/stories/ozhyvyty_foto'
 BOLD=F(58,700); REG=F(47,400)
 # 1
 BOLD=F(54,700)
-im=block(fit(f'{U}/5daf3d0c-image.jpg'),190,[(1,'Зняла відео, але воно',None),(1,'вийшло *не таким*, як хотілося?',None),(0,'Буває з кожною з нас','🙈')],110); sv(im,1)
+im=block(fit(f'{U}/7935f565-image.jpg'),190,[(1,'Зняла відео, але воно',None),(1,'вийшло *не таким*, як хотілося?',None),(0,'Буває з кожною з нас','🙈')],110); sv(im,1)
 # 2
 BOLD=F(58,700)
-im=block(fit(f'{U}/0e6e9e17-image.jpg'),1450,[(1,'У такому випадку',None),(1,'завжди допоможуть *фото*',None),(0,'Не поспішай видаляти кадри','📸')],110); sv(im,2)
+im=block(fit(f'{U}/88c04fdc-image.jpg'),1450,[(1,'У такому випадку',None),(1,'завжди допоможуть *фото*',None),(0,'Не поспішай видаляти кадри','📸')],110); sv(im,2)
 # 3
 cv=Image.open(f'{R}/cover/oblozhka_ozhyvyty_foto.jpg').convert('RGB')
 bg=cv.filter(ImageFilter.GaussianBlur(45)); bg=Image.blend(bg,Image.new('RGB',(1080,1920),(28,22,24)),0.38)
