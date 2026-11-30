@@ -3,16 +3,16 @@ import sys, numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 R=sys.argv[1]; D=f'{R}/stories/rozbir'
 W,H=1080,1920; SC=2
-DK=(40,32,34); PINK=(232,112,165)
+DK=(40,32,34); PINK=(206,74,138)
 EM=ImageFont.truetype('/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf',109)
 def F(s,wt):
     f=ImageFont.truetype(f'{R}/styl/fonts/Montserrat%5Bwght%5D.ttf',s*SC); f.set_variation_by_axes([wt]); return f
-yy,xx=np.mgrid[0:H,0:W].astype(np.float32)
-top=np.array([250,244,244]); bot=np.array([244,224,230]); t=(yy/H)[...,None]
-bg=top*(1-t)+bot*t
-for cx,cy,rad,col,a in [(900,300,520,(246,168,202),0.35),(150,1600,600,(246,190,212),0.35)]:
-    m=np.exp(-(((xx-cx)**2+(yy-cy)**2)/(2*(rad/2)**2)))[...,None]*a; bg=bg*(1-m)+np.array(col)*m
-bg=Image.fromarray(bg.clip(0,255).astype(np.uint8))
+from PIL import ImageOps
+U='/root/.claude/uploads/84abb0c0-1836-508d-a6e5-85eb4ec488ae'
+src=ImageOps.exif_transpose(Image.open(f'{U}/5daf3d0c-image.jpg')).convert('RGB')
+r=max(W/src.width,H/src.height); src=src.resize((int(src.width*r),int(src.height*r)),Image.LANCZOS)
+x=(src.width-W)//2; y=(src.height-H)//2; src=src.crop((x,y,x+W,y+H))
+bg=src.filter(ImageFilter.GaussianBlur(45)); bg=Image.blend(bg,Image.new('RGB',(W,H),(250,244,245)),0.5)
 L=Image.new('RGBA',(W*SC,H*SC),(0,0,0,0)); d=ImageDraw.Draw(L)
 def line(parts,y,f,emo=None,x=None):
     tw=sum(d.textlength(t,font=f) for t,_ in parts); ew=(f.size+20) if emo else 0
