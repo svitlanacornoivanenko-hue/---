@@ -18,7 +18,7 @@ def card_story(src,w,y0,dark=0.3):
     m=Image.new('L',(w,h),0); ImageDraw.Draw(m).rounded_rectangle((0,0,w-1,h-1),radius=40,fill=255); bg.paste(card,(x0,y0),m); return bg
 # 1 — два скріни результату + запитання (місце під опитування внизу)
 bg=fit(f'{D}/src_rezultat.png').filter(ImageFilter.GaussianBlur(45)); bg=Image.blend(bg,Image.new('RGB',(W,H),(28,22,24)),0.3)
-cw=470; gap=30; x0=(W-2*cw-gap)//2; y0=500
+cw=470; gap=30; x0=(W-2*cw-gap)//2; y0=230
 cards=[Image.open(f'{D}/{n}').convert('RGB') for n in ('src_rezultat.png','src_rezultat2.jpg')]
 cards=[c.resize((cw,int(c.height*cw/c.width)),Image.LANCZOS) for c in cards]; ch=min(c.height for c in cards)
 for i,c in enumerate(cards):
@@ -26,7 +26,7 @@ for i,c in enumerate(cards):
     sh=Image.new('L',(W,H),0); ImageDraw.Draw(sh).rectangle((x,y0+14,x+cw,y0+ch+14),fill=140); sh=sh.filter(ImageFilter.GaussianBlur(26))
     bg=Image.composite(Image.new('RGB',(W,H),(0,0,0)),bg,sh)
     bg.paste(c,(x,y0))
-im=put(bg,[(1,'Як думаєте, скільки часу я витратила',None),(1,'на *монтаж* силуету на інше відео?','🤔')],250,shade=0,bsz=44)
+im=put(bg,[(1,'Як думаєте, скільки часу я витратила',None),(1,'на *монтаж* силуету на інше відео?','🤔')],y0+ch+70,shade=0,bsz=44)
 im.convert('RGB').save(f'{D}/1.jpg',quality=94)
 # 2 — фото в дзеркалі
 im=fit(f'{D}/src_2.jpg')
