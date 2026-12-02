@@ -23,17 +23,16 @@ cards=[Image.open(f'{D}/{n}').convert('RGB') for n in ('src_rezultat.png','src_r
 cards=[c.resize((cw,int(c.height*cw/c.width)),Image.LANCZOS) for c in cards]; ch=min(c.height for c in cards)
 for i,c in enumerate(cards):
     c=c.crop((0,(c.height-ch)//2,cw,(c.height-ch)//2+ch)); x=x0+i*(cw+gap)
-    sh=Image.new('L',(W,H),0); ImageDraw.Draw(sh).rounded_rectangle((x,y0+14,x+cw,y0+ch+14),radius=34,fill=140); sh=sh.filter(ImageFilter.GaussianBlur(26))
+    sh=Image.new('L',(W,H),0); ImageDraw.Draw(sh).rectangle((x,y0+14,x+cw,y0+ch+14),fill=140); sh=sh.filter(ImageFilter.GaussianBlur(26))
     bg=Image.composite(Image.new('RGB',(W,H),(0,0,0)),bg,sh)
-    m=Image.new('L',(cw,ch),0); ImageDraw.Draw(m).rounded_rectangle((0,0,cw-1,ch-1),radius=34,fill=255); bg.paste(c,(x,y0),m)
-im=put(bg,[(1,'Як думаєте, скільки часу',None),(1,'я витратила на *монтаж*',None),(1,'свого силуету на інше відео?','🤔')],190,shade=0,bsz=54)
+    bg.paste(c,(x,y0))
+im=put(bg,[(1,'Як думаєте, скільки часу я витратила',None),(1,'на *монтаж* силуету на інше відео?','🤔')],250,shade=0,bsz=44)
 im.convert('RGB').save(f'{D}/1.jpg',quality=94)
 # 2 — фото в дзеркалі
 im=fit(f'{D}/src_2.jpg')
-im=put(im,[(1,'А що, якщо я скажу,',None),(1,'що це можна зробити',None),(1,'*за хвилину, а то й менше*?',None)],120,shade=130,bsz=52)
-im=put(im,[(0,'Хочеш, і тебе навчу?','🤍')],1620,shade=140,rsz=50)
+im=put(im,[(1,'А що, якщо я скажу,',None),(1,'що це можна зробити',None),(1,'*за хвилину, а то й менше*?',None),(0,'Хочеш, і тебе навчу?','🤍')],1470,shade=140,bsz=46,rsz=42)
 im.convert('RGB').save(f'{D}/2.jpg',quality=94)
 # 3 — обкладинка рілс
-im=card_story(f'{R}/cover/oblozhka_nakladannia.jpg',640,620)
-im=put(im,[(1,'Обов’язково зберігай і пробуй',None),(0,'Саме зараз такі відео в тренді —',None),(0,'тож *будь у тренді*','😉'),(0,'Покроково показала в рілс','👇')],190,shade=0,bsz=54)
+im=card_story(f'{R}/cover/oblozhka_nakladannia.jpg',740,450)
+im=put(im,[(1,'Обов’язково зберігай і пробуй',None),(0,'Саме зараз такі відео в тренді —',None),(0,'тож *будь у тренді*','😉'),(0,'Покроково показала в рілс','👇')],150,shade=0,bsz=48,rsz=42)
 im.convert('RGB').save(f'{D}/3.jpg',quality=94); print('ok')
