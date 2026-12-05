@@ -1,6 +1,8 @@
 # Обводимо бліки від ламп на нігтях (з відстеженням руху руки)
 import sys, subprocess, numpy as np, cv2, math
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+import os
+FONT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','styl','fonts','Montserrat%5Bwght%5D.ttf')
 SRC, OUT = sys.argv[1:3]; W,H,FPS,SC=1080,1920,25,2
 vf='scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920'
 raw=subprocess.run(['ffmpeg','-v','error','-i',SRC,'-vf',vf,'-f','rawvideo','-pix_fmt','rgb24','-'],capture_output=True).stdout
@@ -33,6 +35,10 @@ PINK=(255,255,255,255)
 def ell_pts(cx,cy,rx,ry,ang):
     a=math.radians(ang); return [((cx+rx*math.cos(t)*math.cos(a)-ry*math.sin(t)*math.sin(a))*SC,(cy+rx*math.cos(t)*math.sin(a)+ry*math.sin(t)*math.cos(a))*SC) for t in np.linspace(0,2*math.pi,90)]
 T0=0.4
+# підписи на безіменному пальці: (точка на бліку, точка підпису, текст, вирівнювання)
+LAB=[((668,462),(520,330),'безтіньова лампа','r'),((672,640),(520,600),'Tertial','r'),((796,690),(890,760),'Tertial','l')]
+TL=1.4
+fnt=ImageFont.truetype(FONT,30*SC); fnt.set_variation_by_axes([500])
 enc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-crf','17','-preset','medium','-pix_fmt','yuv420p','-movflags','+faststart',OUT],stdin=subprocess.PIPE)
 for i in range(N):
     t=i/FPS; im=Image.fromarray(fr[i]).convert('RGBA')
@@ -43,6 +49,13 @@ for i in range(N):
             if t<T0+0.06*j: continue
             dd=disp[rg][i]-disp[rg][REF]; s=1.25-0.25*min(1,(t-T0-0.06*j)/0.3)
             pts=ell_pts(cx+dd[0],cy+dd[1],rx*s+10,ry*s+10,ang); d.line(pts+[pts[0]],fill=PINK,width=6*SC,joint='curve')
+        if t>=TL:
+            dd=disp[R3][i]-disp[R3][REF]
+            for (px,py),(lx,ly),txt,al_ in LAB:
+                ax,ay=px+dd[0],py+dd[1]; bx,by=lx+dd[0],ly+dd[1]
+                d.line([(ax*SC,ay*SC),(bx*SC,by*SC)],fill=PINK,width=2*SC); d.ellipse([(ax-5)*SC,(ay-5)*SC,(ax+5)*SC,(ay+5)*SC],fill=PINK)
+                tw=d.textlength(txt,font=fnt)/SC; tx=bx-tw-8 if al_=='r' else bx+8
+                d.text((tx*SC,(by-20)*SC),txt,font=fnt,fill=PINK)
         al=L.split()[3]; g=al.filter(ImageFilter.GaussianBlur(6*SC)).point(lambda v:int(v*0.5))
         o=Image.new('RGBA',L.size,(0,0,0,0)); kk=Image.new('RGBA',L.size,(0,0,0,255)); kk.putalpha(g); o.alpha_composite(kk); o.alpha_composite(L)
         o=o.resize((W,H),Image.LANCZOS)
