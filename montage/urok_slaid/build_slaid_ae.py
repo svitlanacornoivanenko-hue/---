@@ -43,7 +43,7 @@ B2=block(560,'☀️','emoji','Сонечко — експозиція',
    'Тягни трохи вниз, щоб блік на покритті не був пересвічений.'])
 TIMES=[(0.3,B1),(6.56,B2)]
 def ease(x): return 1-(1-x)**3
-vf=f'crop=870:1446:0:150,scale={VW}:{VH}:flags=lanczos,fps={FPS}'
+vf=f'crop=716:1190:50:150,scale={VW}:{VH}:flags=lanczos,fps={FPS}'
 dec=subprocess.Popen(['ffmpeg','-v','error','-i',SRC,'-vf',vf,'-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
 enc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',SRC,'-map','0:v','-map','1:a','-c:v','libx264','-crf','17','-preset','medium','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',OUT],stdin=subprocess.PIPE)
 n=0
