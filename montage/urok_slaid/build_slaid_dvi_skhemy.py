@@ -22,7 +22,7 @@ o=Image.new('RGBA',L.size,(0,0,0,0)); k=Image.new('RGBA',L.size,(0,0,0,255)); k.
 o.resize((W,H),Image.LANCZOS).save(f'{D}/_ov.png')
 pad=f'tpad=stop_mode=clone:stop_duration={DUR}'
 fc=(f"[0:v]fps=30,{pad},scale=1200:-2:flags=lanczos,crop={PW}:{H}:145:330,setsar=1[a];"
-    f"[1:v]fps=30,{pad},scale={PW}:-2:flags=lanczos,crop={PW}:{H}:0:40,setsar=1[b];"
+    f"[1:v]fps=30,{pad},scale=1200:-2:flags=lanczos,crop={PW}:{H}:165:265,setsar=1[b];"
     f"[a][b]hstack=2[s];[s][2:v]overlay=0:0,format=yuv420p[v]")
 subprocess.run(['ffmpeg','-v','error','-y','-i',f'{U}/dab5cb41-IMG_3573.mov','-i',f'{U}/32600325-IMG_3574.mov','-loop','1','-i',f'{D}/_ov.png',
   '-filter_complex',fc,'-map','[v]','-t',str(DUR),'-r','30','-c:v','libx264','-crf','17','-preset','medium','-movflags','+faststart',f'{D}/slaid_dvi_skhemy.mp4'],check=True)
