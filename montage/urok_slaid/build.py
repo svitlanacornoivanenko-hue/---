@@ -22,7 +22,7 @@ d.text((x0,60),'Що знадобиться',font=F(56,800),fill=DK); tw=d.textl
 d.text((x0+tw,60),'для зйомки',font=F(56,800),fill=PINK)
 # картки
 ITEMS=[(1.82,'a649b3f6.jpg','2 лампи Tertial'),(3.06,'26d4217d.jpg','Безтіньова лампа'),(6.82,'c6075951.jpg','Штатив підлоговий'),
-       (7.66,'8c5bbb64.jpg','Штатив настільний'),(8.86,'f15a8a68.jpg','Фон на стіл'),(12.0,'d820b2ec.jpg','Білий або теплий нейтральний')]
+       (7.66,'8c5bbb64.jpg','Штатив настільний'),(8.86,'f15a8a68.jpg','Фон на стіл'),(12.0,'5fc4e75b.jpg','Білий або теплий нейтральний')]
 GX=x0; GY=170; CW,CH,GAP=380,410,24
 def card(fn,label):
     c=Image.new('RGBA',(CW,CH),(0,0,0,0)); m=Image.new('L',(CW,CH),0); ImageDraw.Draw(m).rounded_rectangle((0,0,CW-1,CH-1),radius=28,fill=255)
@@ -42,7 +42,7 @@ def shadow_for(cw,ch):
     s.putalpha(m.filter(ImageFilter.GaussianBlur(18))); return s
 SH=shadow_for(CW,CH)
 def ease(x): return 1-(1-x)**3
-dec=subprocess.Popen(['ffmpeg','-v','error','-i',SRC,'-vf',f'scale={VW}:{VH}:flags=lanczos,fps={FPS}','-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
+dec=subprocess.Popen(['ffmpeg','-v','error','-i',SRC,'-vf',f'crop=iw/1.3:ih/1.3:(iw-iw/1.3)*0.42:(ih-ih/1.3)*0.3,scale={VW}:{VH}:flags=lanczos,fps={FPS}','-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
 enc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',SRC,'-map','0:v','-map','1:a','-c:v','libx264','-crf','17','-preset','medium','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',OUT],stdin=subprocess.PIPE)
 n=0
 while True:
