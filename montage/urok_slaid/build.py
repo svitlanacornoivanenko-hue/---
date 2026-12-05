@@ -41,7 +41,7 @@ def shadow_for(cw,ch):
     s.putalpha(m.filter(ImageFilter.GaussianBlur(18))); return s
 SH=shadow_for(CW,CH)
 def ease(x): return 1-(1-x)**3
-dec=subprocess.Popen(['ffmpeg','-v','error','-i',SRC,'-vf',f'crop=iw/1.3:ih/1.3:(iw-iw/1.3)*0.42:(ih-ih/1.3)*0.3,scale={VW}:-2:flags=lanczos,crop={VW}:{VH}:0:(ih-{VH})*0.4,fps={FPS}','-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
+dec=subprocess.Popen(['ffmpeg','-v','error','-i',SRC,'-vf',f'crop=iw/1.5:ih/1.5:(iw-iw/1.5)*0.45:(ih-ih/1.5)*0.38,scale={VW}:-2:flags=lanczos,crop={VW}:{VH}:0:(ih-{VH})*0.4,fps={FPS}','-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
 enc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',SRC,'-map','0:v','-map','1:a','-c:v','libx264','-crf','17','-preset','medium','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',OUT],stdin=subprocess.PIPE)
 n=0
 while True:
