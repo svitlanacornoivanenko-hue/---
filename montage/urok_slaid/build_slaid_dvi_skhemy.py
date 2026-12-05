@@ -14,8 +14,8 @@ def card(cx,y,top,parts):
     d.text((cx*SC-w1/2,y0+22*SC),top,font=f1,fill=PINK)
     x=cx*SC-w2/2
     for t,c in parts: d.text((x,y0+66*SC),t,font=f2,fill=c); x+=d.textlength(t,font=f2)
-card(PW/2,905,'СХЕМА 1',[('Лише 2 лампи Tertial',DK)])
-card(PW+PW/2,905,'СХЕМА 2',[('2 лампи Tertial ',DK),('+ безтіньова лампа',PINK)])
+card(PW/2,40,'СХЕМА 1',[('Лише 2 лампи Tertial',DK)])
+card(PW+PW/2,40,'СХЕМА 2',[('2 лампи Tertial ',DK),('+ безтіньова лампа',PINK)])
 d.rectangle((PW*SC-3*SC,0,PW*SC+3*SC,H*SC),fill=(255,255,255,255))
 a=L.split()[3]; sh=a.filter(ImageFilter.GaussianBlur(10*SC)).point(lambda v:int(v*0.3))
 o=Image.new('RGBA',L.size,(0,0,0,0)); k=Image.new('RGBA',L.size,(0,0,0,255)); k.putalpha(sh); o.alpha_composite(k); o.alpha_composite(L)
