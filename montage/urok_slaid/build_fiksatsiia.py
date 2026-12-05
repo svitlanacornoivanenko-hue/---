@@ -4,8 +4,10 @@ from PIL import Image, ImageDraw, ImageFilter
 SRC, OUT = sys.argv[1:3]; W,H,FPS,SC=1290,2796,30,2
 PINK=(255,255,255,255)
 # (час стоп-кадру, тривалість, [(cx,cy,rx,ry,затримка)])
-FREEZES=[(2.45,1.8,[(618,990,330,330,0.0),(648,416,205,62,0.7)]),
-         (3.10,1.5,[(780,989,62,62,0.0)])]
+# тривалості підібрані під озвучку (~13 с): фраза 1–2 на першому стоп-кадрі, фраза 3 — на сонечку, фраза 4 — рух сонечка + утримання
+FREEZES=[(2.45,4.5,[(618,990,330,330,0.0),(648,416,205,62,1.2)]),
+         (3.10,2.6,[(780,989,62,62,0.0)])]
+END_HOLD=1.5
 def ring(cx,cy,rx,ry,k):
     L=Image.new('RGBA',(W*SC,H*SC),(0,0,0,0)); d=ImageDraw.Draw(L)
     e=1-(1-k)**3; s=1.25-0.25*e; a=int(255*min(1,k*2))
@@ -30,4 +32,5 @@ while True:
         for j in range(int(dur*FPS)): enc.stdin.write(overlay(im,shapes,j/FPS).tobytes()); out+=1
         fi+=1
     enc.stdin.write(im.tobytes()); n+=1; out+=1
+for j in range(int(END_HOLD*FPS)): enc.stdin.write(im.tobytes()); out+=1
 enc.stdin.close(); enc.wait(); print('frames',out,'sec',out/FPS)
