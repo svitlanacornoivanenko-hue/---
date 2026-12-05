@@ -12,10 +12,21 @@ for cx,cy,rad,a in [(1700,150,500,0.35),(900,1000,520,0.25)]:
 base=Image.fromarray(bg.clip(0,255).astype(np.uint8)).convert('RGBA')
 VW,VH=650,1080
 BW,GX=540,40; TG=16; CW=(BW-TG)//2; CH=400; GY=TG; X1=VW+(W-VW-2*BW-GX)//2; X2=X1+BW+GX; Y0=160
-COLS=[(X1,'Лише 2 лампи Tertial',[('fbc13aa9',0.5),('63dd84ce',0.5),('51a438ce',0.42),('0e8a1249',0.45)],1.0,'глибша картинка',8.3),
-      (X2,'Tertial + безтіньова',[('f6f5bdfa',0.45),('688ffb57',0.55),('04c63646',0.45),('9e683c62',0.45)],2.6,'світліша картинка',7.1)]
+COLS=[(X1,'Лише 2 лампи Tertial',[('fbc13aa9',0.5),('63dd84ce',0.5),('51a438ce',0.42),('VID:zebra_2lampy.mov:200:250',0)],1.0,'глибша картинка',8.3),
+      (X2,'Tertial + безтіньова',[('f6f5bdfa',0.45),('688ffb57',0.55),('04c63646',0.45),('VID:zebra_bezt.mov:200:320',0)],2.6,'світліша картинка',7.1)]
 d=ImageDraw.Draw(base)
+VIDS={}
+def vid_frames(spec):
+    _,fn,cx,cy=spec.split(':'); w=680; h=int(w*CH/CW)
+    raw=subprocess.run(['ffmpeg','-v','error','-i',f'{FD}/{fn}','-vf',f'fps={FPS},crop={w}:{h}:{cx}:{cy},scale={CW}:{CH}:flags=lanczos','-f','rawvideo','-pix_fmt','rgb24','-'],capture_output=True).stdout
+    m=Image.new('L',(CW,CH),0); ImageDraw.Draw(m).rounded_rectangle((0,0,CW-1,CH-1),radius=24,fill=255)
+    out=[]
+    for k in range(len(raw)//(CW*CH*3)):
+        im=Image.frombytes('RGB',(CW,CH),raw[k*CW*CH*3:(k+1)*CW*CH*3]).convert('RGBA'); im.putalpha(m); out.append(im)
+    return out
 def card(fn,fy):
+    if fn.startswith('VID:'):
+        VIDS[fn]=vid_frames(fn); return fn
     im=Image.open(f'{FD}/{fn}.jpg'); r=max(CW/im.width,CH/im.height)*1.0; im=im.resize((round(im.width*r),round(im.height*r)),Image.LANCZOS)
     y=int((im.height-CH)*fy*1.0) if im.height>CH else 0; y=max(0,min(im.height-CH,int(im.height*fy-CH/2)))
     x=(im.width-CW)//2; im=im.crop((x,y,x+CW,y+CH)).convert('RGBA')
@@ -44,6 +55,7 @@ while True:
     for t0,c,(x,y) in items:
         if t<t0: continue
         e=ease(min(1,(t-t0)/0.4)); dy=int(24*(1-e))
+        if isinstance(c,str): fl=VIDS[c]; c=fl[int((t-t0)*FPS)%len(fl)]
         fr.alpha_composite(fade(SH,e),(x-30,y-30+dy)); fr.alpha_composite(fade(c,e),(x,y+dy))
     for tt,L in tags:
         if t>=tt: fr.alpha_composite(fade(L,ease(min(1,(t-tt)/0.4))))
