@@ -9,6 +9,7 @@ fr=np.frombuffer(raw,np.uint8).reshape(-1,H,W,3); N=len(fr)
 REF=8
 SH=[((135,772),72,36,-16,(40,700,320,1120)),((455,760),76,36,-12,(360,700,640,1130)),((683,490),70,38,-15,(590,430,830,850)),((938,228),55,32,-18,(860,150,1070,500)),
     ((118,905),20,105,-16,(40,700,320,1120)),((588,985),20,130,-14,(360,700,640,1130)),((792,705),18,115,-15,(590,430,830,850))]
+SH=[SH[1],SH[5],((410,885),18,105,-14,(360,700,640,1130))]  # середній палець: верх, правий і лівий бік
 gray=[cv2.cvtColor(f,cv2.COLOR_RGB2GRAY) for f in fr]
 regions=sorted(set(s[4] for s in SH))
 disp={rg:[np.zeros(2)] for rg in regions}
@@ -24,7 +25,7 @@ for rg in regions:
         d=(q-p)[st[:,0]==1].reshape(-1,2)
         if len(d): acc=acc+np.median(d,axis=0)
         disp[rg].append(acc.copy())
-PINK=(246,120,180,255)
+PINK=(255,255,255,255)
 def ell_pts(cx,cy,rx,ry,ang):
     a=math.radians(ang); return [((cx+rx*math.cos(t)*math.cos(a)-ry*math.sin(t)*math.sin(a))*SC,(cy+rx*math.cos(t)*math.sin(a)+ry*math.sin(t)*math.cos(a))*SC) for t in np.linspace(0,2*math.pi,90)]
 T0=0.4
@@ -39,7 +40,7 @@ for i in range(N):
             dd=disp[rg][i]-disp[rg][REF]; s=1.25-0.25*min(1,(t-T0-0.12*j)/0.3)
             pts=ell_pts(cx+dd[0],cy+dd[1],rx*s+10,ry*s+10,ang); d.line(pts+[pts[0]],fill=PINK,width=6*SC,joint='curve')
         al=L.split()[3]; g=al.filter(ImageFilter.GaussianBlur(6*SC)).point(lambda v:int(v*0.5))
-        o=Image.new('RGBA',L.size,(0,0,0,0)); kk=Image.new('RGBA',L.size,(255,255,255,255)); kk.putalpha(g); o.alpha_composite(kk); o.alpha_composite(L)
+        o=Image.new('RGBA',L.size,(0,0,0,0)); kk=Image.new('RGBA',L.size,(0,0,0,255)); kk.putalpha(g); o.alpha_composite(kk); o.alpha_composite(L)
         o=o.resize((W,H),Image.LANCZOS)
         if a<1: o.putalpha(o.getchannel('A').point(lambda v:int(v*a)))
         im.alpha_composite(o)
