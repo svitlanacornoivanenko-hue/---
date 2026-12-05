@@ -2,7 +2,7 @@
 import sys, subprocess, math
 from PIL import Image, ImageDraw, ImageFilter
 SRC, OUT = sys.argv[1:3]; W,H,FPS,SC=1290,2796,30,2
-PINK=(246,110,175,255)
+PINK=(255,255,255,255)
 # (час стоп-кадру, тривалість, [(cx,cy,rx,ry,затримка)])
 FREEZES=[(2.45,1.8,[(618,990,330,330,0.0),(648,416,205,62,0.7)]),
          (3.10,1.5,[(780,989,62,62,0.0)])]
@@ -15,7 +15,7 @@ def overlay(base,shapes,tt):
     L=Image.new('RGBA',(W*SC,H*SC),(0,0,0,0))
     for cx,cy,rx,ry,dl in shapes:
         if tt>=dl: L.alpha_composite(ring(cx,cy,rx,ry,min(1,(tt-dl)/0.35)))
-    al=L.split()[3]; g=al.filter(ImageFilter.GaussianBlur(7*SC)).point(lambda v:int(v*0.45))
+    al=L.split()[3]; g=al.filter(ImageFilter.GaussianBlur(7*SC)).point(lambda v:int(v*0.6))
     o=Image.new('RGBA',L.size,(0,0,0,0)); k=Image.new('RGBA',L.size,(0,0,0,255)); k.putalpha(g); o.alpha_composite(k); o.alpha_composite(L)
     im=base.convert('RGBA'); im.alpha_composite(o.resize((W,H),Image.LANCZOS)); return im.convert('RGB')
 dec=subprocess.Popen(['ffmpeg','-v','error','-i',SRC,'-vf',f'fps={FPS}','-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
