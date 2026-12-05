@@ -11,9 +11,9 @@ for cx,cy,rad,a in [(1700,150,500,0.35),(900,1000,520,0.25)]:
     m=np.exp(-(((xx-cx)**2+(yy-cy)**2)/(2*(rad/2)**2)))[...,None]*a; bg=bg*(1-m)+np.array([246,180,210])*m
 base=Image.fromarray(bg.clip(0,255).astype(np.uint8)).convert('RGBA')
 VW,VH=650,1080
-CW,CH,GX,GY=540,255,40,18; X1=VW+(W-VW-2*CW-GX)//2; X2=X1+CW+GX; Y0=160
-COLS=[(X1,'Лише 2 лампи Tertial',[('fbc13aa9',0.5),('63dd84ce',0.5),('51a438ce',0.42)],1.0,'глибша картинка',8.3),
-      (X2,'Tertial + безтіньова',[('f6f5bdfa',0.45),('688ffb57',0.55),('04c63646',0.45)],2.6,'світліша картинка',7.1)]
+BW,GX=540,40; TG=16; CW=(BW-TG)//2; CH=400; GY=TG; X1=VW+(W-VW-2*BW-GX)//2; X2=X1+BW+GX; Y0=160
+COLS=[(X1,'Лише 2 лампи Tertial',[('fbc13aa9',0.5),('63dd84ce',0.5),('51a438ce',0.42),('0e8a1249',0.45)],1.0,'глибша картинка',8.3),
+      (X2,'Tertial + безтіньова',[('f6f5bdfa',0.45),('688ffb57',0.55),('04c63646',0.45),('9e683c62',0.45)],2.6,'світліша картинка',7.1)]
 d=ImageDraw.Draw(base)
 def card(fn,fy):
     im=Image.open(f'{FD}/{fn}.jpg'); r=max(CW/im.width,CH/im.height)*1.0; im=im.resize((round(im.width*r),round(im.height*r)),Image.LANCZOS)
@@ -23,11 +23,11 @@ def card(fn,fy):
 SH=Image.new('RGBA',(CW+60,CH+60),(0,0,0,0)); m=Image.new('L',(CW+60,CH+60),0); ImageDraw.Draw(m).rounded_rectangle((30,40,30+CW,40+CH),radius=24,fill=70); SH.putalpha(m.filter(ImageFilter.GaussianBlur(16)))
 items=[]; tags=[]
 for x,title,photos,t0,tag,tt in COLS:
-    f=F(36,800); tw=d.textlength(title,font=f); d.text((x+(CW-tw)/2,70),title,font=f,fill=PINK if 'безтіньова' in title else DK)
-    d.line((x+CW/2-60,128,x+CW/2+60,128),fill=PINK,width=3)
-    for i,(fn,fy) in enumerate(photos): items.append((t0+0.35*i,card(fn,fy),(x,Y0+i*(CH+GY))))
+    f=F(36,800); tw=d.textlength(title,font=f); d.text((x+(BW-tw)/2,70),title,font=f,fill=PINK if 'безтіньова' in title else DK)
+    d.line((x+BW/2-60,128,x+BW/2+60,128),fill=PINK,width=3)
+    for i,(fn,fy) in enumerate(photos): items.append((t0+0.3*i,card(fn,fy),(x+(i%2)*(CW+TG),Y0+(i//2)*(CH+GY))))
     L=Image.new('RGBA',(W,H),(0,0,0,0)); dl=ImageDraw.Draw(L); f2=F(28,600); tw=dl.textlength(tag,font=f2)
-    dl.rounded_rectangle((x+(CW-tw)/2-22,Y0+3*(CH+GY)+4,x+(CW+tw)/2+22,Y0+3*(CH+GY)+52),radius=24,fill=(255,255,255,235)); dl.text((x+(CW-tw)/2,Y0+3*(CH+GY)+10),tag,font=f2,fill=GR)
+    ty=Y0+2*(CH+GY)+12; dl.rounded_rectangle((x+(BW-tw)/2-22,ty,x+(BW+tw)/2+22,ty+48),radius=24,fill=(255,255,255,235)); dl.text((x+(BW-tw)/2,ty+6),tag,font=f2,fill=GR)
     tags.append((tt,L))
 def ease(x): return 1-(1-x)**3
 def fade(img,a):
