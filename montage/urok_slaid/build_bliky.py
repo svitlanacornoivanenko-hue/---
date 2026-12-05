@@ -7,9 +7,13 @@ raw=subprocess.run(['ffmpeg','-v','error','-i',SRC,'-vf',vf,'-f','rawvideo','-pi
 fr=np.frombuffer(raw,np.uint8).reshape(-1,H,W,3); N=len(fr)
 # (центр x,y, rx, ry, нахил°) на кадрі REF; регіон для трекінгу
 REF=8
-SH=[((135,772),72,36,-16,(40,700,320,1120)),((455,760),76,36,-12,(360,700,640,1130)),((683,490),70,38,-15,(590,430,830,850)),((938,228),55,32,-18,(860,150,1070,500)),
-    ((118,905),20,105,-16,(40,700,320,1120)),((588,985),20,130,-14,(360,700,640,1130)),((792,705),18,115,-15,(590,430,830,850))]
-SH=[SH[1],SH[5],((410,885),18,105,-14,(360,700,640,1130))]  # середній палець: верх, правий і лівий бік
+# всі нігті: блік біля кутикули + лівий і правий бічні бліки на всю довжину нігтя
+R1=(40,700,320,1120); R2=(360,700,640,1130); R3=(590,430,830,850); R4=(860,150,1070,500)
+SH=[((135,772),72,36,-16,R1),((455,760),76,36,-12,R2),((683,490),70,38,-15,R3),((938,228),55,32,-18,R4),
+ ((143,948),20,165,-22,R1),((255,915),20,165,-17,R1),
+ ((460,952),20,180,-24,R2),((570,925),20,185,-15,R2),
+ ((678,675),18,168,-20,R3),((785,645),18,170,-11,R3),
+ ((946,355),16,138,-23,R4),((1013,325),16,142,-15,R4)]
 gray=[cv2.cvtColor(f,cv2.COLOR_RGB2GRAY) for f in fr]
 regions=sorted(set(s[4] for s in SH))
 disp={rg:[np.zeros(2)] for rg in regions}
@@ -36,8 +40,8 @@ for i in range(N):
         a=min(1,(t-T0)/0.4); k=min(1,(t-T0)/0.6)
         L=Image.new('RGBA',(W*SC,H*SC),(0,0,0,0)); d=ImageDraw.Draw(L)
         for j,((cx,cy),rx,ry,ang,rg) in enumerate(SH):
-            if t<T0+0.12*j: continue
-            dd=disp[rg][i]-disp[rg][REF]; s=1.25-0.25*min(1,(t-T0-0.12*j)/0.3)
+            if t<T0+0.06*j: continue
+            dd=disp[rg][i]-disp[rg][REF]; s=1.25-0.25*min(1,(t-T0-0.06*j)/0.3)
             pts=ell_pts(cx+dd[0],cy+dd[1],rx*s+10,ry*s+10,ang); d.line(pts+[pts[0]],fill=PINK,width=6*SC,joint='curve')
         al=L.split()[3]; g=al.filter(ImageFilter.GaussianBlur(6*SC)).point(lambda v:int(v*0.5))
         o=Image.new('RGBA',L.size,(0,0,0,0)); kk=Image.new('RGBA',L.size,(0,0,0,255)); kk.putalpha(g); o.alpha_composite(kk); o.alpha_composite(L)
