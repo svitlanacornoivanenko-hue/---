@@ -1,0 +1,51 @@
+# Слайд: зліва я говорю, справа 2 стовпчики фото — лише 2 лампи Tertial | Tertial + безтіньова
+import sys, os, subprocess, numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+SRC, OUT = sys.argv[1:3]; D=os.path.dirname(os.path.abspath(__file__)); R=os.path.join(D,'..','..'); FD=f'{D}/foto_skhemy'
+W,H,FPS=1920,1080,30
+def F(s,w): f=ImageFont.truetype(f'{R}/styl/fonts/Montserrat%5Bwght%5D.ttf',s); f.set_variation_by_axes([w]); return f
+DK=(45,36,40); PINK=(226,104,160); GR=(110,98,104)
+yy,xx=np.mgrid[0:H,0:W].astype(np.float32)
+bg=np.array([250,245,245])*(1-xx[...,None]/W)+np.array([246,232,237])*(xx[...,None]/W)
+for cx,cy,rad,a in [(1700,150,500,0.35),(900,1000,520,0.25)]:
+    m=np.exp(-(((xx-cx)**2+(yy-cy)**2)/(2*(rad/2)**2)))[...,None]*a; bg=bg*(1-m)+np.array([246,180,210])*m
+base=Image.fromarray(bg.clip(0,255).astype(np.uint8)).convert('RGBA')
+VW,VH=650,1080
+CW,CH,GX,GY=540,255,40,18; X1=VW+(W-VW-2*CW-GX)//2; X2=X1+CW+GX; Y0=160
+COLS=[(X1,'Лише 2 лампи Tertial',[('fbc13aa9',0.5),('63dd84ce',0.5),('51a438ce',0.42)],1.0,'глибша картинка',8.3),
+      (X2,'Tertial + безтіньова',[('f6f5bdfa',0.45),('688ffb57',0.55),('04c63646',0.45)],2.6,'світліша картинка',7.1)]
+d=ImageDraw.Draw(base)
+def card(fn,fy):
+    im=Image.open(f'{FD}/{fn}.jpg'); r=max(CW/im.width,CH/im.height)*1.0; im=im.resize((round(im.width*r),round(im.height*r)),Image.LANCZOS)
+    y=int((im.height-CH)*fy*1.0) if im.height>CH else 0; y=max(0,min(im.height-CH,int(im.height*fy-CH/2)))
+    x=(im.width-CW)//2; im=im.crop((x,y,x+CW,y+CH)).convert('RGBA')
+    m=Image.new('L',(CW,CH),0); ImageDraw.Draw(m).rounded_rectangle((0,0,CW-1,CH-1),radius=24,fill=255); im.putalpha(m); return im
+SH=Image.new('RGBA',(CW+60,CH+60),(0,0,0,0)); m=Image.new('L',(CW+60,CH+60),0); ImageDraw.Draw(m).rounded_rectangle((30,40,30+CW,40+CH),radius=24,fill=70); SH.putalpha(m.filter(ImageFilter.GaussianBlur(16)))
+items=[]; tags=[]
+for x,title,photos,t0,tag,tt in COLS:
+    f=F(36,800); tw=d.textlength(title,font=f); d.text((x+(CW-tw)/2,70),title,font=f,fill=PINK if 'безтіньова' in title else DK)
+    d.line((x+CW/2-60,128,x+CW/2+60,128),fill=PINK,width=3)
+    for i,(fn,fy) in enumerate(photos): items.append((t0+0.35*i,card(fn,fy),(x,Y0+i*(CH+GY))))
+    L=Image.new('RGBA',(W,H),(0,0,0,0)); dl=ImageDraw.Draw(L); f2=F(28,600); tw=dl.textlength(tag,font=f2)
+    dl.rounded_rectangle((x+(CW-tw)/2-22,Y0+3*(CH+GY)+4,x+(CW+tw)/2+22,Y0+3*(CH+GY)+52),radius=24,fill=(255,255,255,235)); dl.text((x+(CW-tw)/2,Y0+3*(CH+GY)+10),tag,font=f2,fill=GR)
+    tags.append((tt,L))
+def ease(x): return 1-(1-x)**3
+def fade(img,a):
+    if a>=1: return img
+    img=img.copy(); img.putalpha(img.getchannel('A').point(lambda v:int(v*a))); return img
+vf=f'crop=iw/1.5:ih/1.5:(iw-iw/1.5)*0.45:(ih-ih/1.5)*0.55,scale={VW}:{VH}:flags=lanczos,fps={FPS}'
+dec=subprocess.Popen(['ffmpeg','-v','error','-i',SRC,'-vf',vf,'-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
+enc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',SRC,'-map','0:v','-map','1:a','-c:v','libx264','-crf','17','-preset','medium','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',OUT],stdin=subprocess.PIPE)
+n=0
+while True:
+    buf=dec.stdout.read(VW*VH*3)
+    if len(buf)<VW*VH*3: break
+    t=n/FPS; fr=base.copy(); fr.paste(Image.frombytes('RGB',(VW,VH),buf),(0,0))
+    for t0,c,(x,y) in items:
+        if t<t0: continue
+        e=ease(min(1,(t-t0)/0.4)); dy=int(24*(1-e))
+        fr.alpha_composite(fade(SH,e),(x-30,y-30+dy)); fr.alpha_composite(fade(c,e),(x,y+dy))
+    for tt,L in tags:
+        if t>=tt: fr.alpha_composite(fade(L,ease(min(1,(t-tt)/0.4))))
+    enc.stdin.write(fr.convert('RGB').tobytes()); n+=1
+enc.stdin.close(); enc.wait(); print('frames',n)
