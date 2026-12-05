@@ -12,7 +12,7 @@ for cx,cy,rad,a in [(1750,120,520,0.4),(1100,1050,560,0.3)]:
 img=Image.fromarray(bg.clip(0,255).astype(np.uint8)).convert('RGBA')
 LW=780
 me=Image.open(f'{D}/src_oblozhka_urok.png').convert('RGB'); sw=int(me.width/1.35); sh=int(sw*H/LW)
-x0=int((me.width-sw)*0.47); y0=int((me.height-sh)*0.35); me=me.crop((x0,y0,x0+sw,y0+sh)).resize((LW,H),Image.LANCZOS)
+x0=int((me.width-sw)*0.47); y0=int((me.height-sh)*0.42); me=me.crop((x0,y0,x0+sw,y0+sh)).resize((LW,H),Image.LANCZOS)
 # м'який перехід праворуч
 mask=Image.new('L',(LW,H),255); md=ImageDraw.Draw(mask)
 for i in range(120): md.line((LW-120+i,0,LW-120+i,H),fill=int(255*(1-i/120)))
