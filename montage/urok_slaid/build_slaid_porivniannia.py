@@ -12,7 +12,7 @@ for cx,cy,rad,a in [(1700,150,500,0.35),(900,1000,520,0.25)]:
 base=Image.fromarray(bg.clip(0,255).astype(np.uint8)).convert('RGBA')
 VW,VH=650,1080
 BW,GX=540,40; TG=16; CW=(BW-TG)//2; CH=400; GY=TG; X1=VW+(W-VW-2*BW-GX)//2; X2=X1+BW+GX; Y0=160
-COLS=[(X1,'Лише 2 лампи Tertial',[('fbc13aa9',0.5),('63dd84ce',0.5),('51a438ce',0.42),('VID:zebra_2lampy.mov:200:250',0)],1.0,'глибша картинка',8.3),
+COLS=[(X1,'Лише 2 лампи Tertial',[('fbc13aa9',0.5),('63dd84ce',0.5),('51a438ce',0.44,1.5,0.44),('VID:zebra_2lampy.mov:200:250',0)],1.0,'глибша картинка',8.3),
       (X2,'Tertial + безтіньова',[('f6f5bdfa',0.45),('688ffb57',0.55),('04c63646',0.45),('VID:zebra_bezt.mov:200:320',0)],2.6,'світліша картинка',7.1)]
 d=ImageDraw.Draw(base)
 VIDS={}
@@ -24,19 +24,19 @@ def vid_frames(spec):
     for k in range(len(raw)//(CW*CH*3)):
         im=Image.frombytes('RGB',(CW,CH),raw[k*CW*CH*3:(k+1)*CW*CH*3]).convert('RGBA'); im.putalpha(m); out.append(im)
     return out
-def card(fn,fy):
+def card(fn,fy,zoom=1.0,fx=0.5):
     if fn.startswith('VID:'):
         VIDS[fn]=vid_frames(fn); return fn
-    im=Image.open(f'{FD}/{fn}.jpg'); r=max(CW/im.width,CH/im.height)*1.0; im=im.resize((round(im.width*r),round(im.height*r)),Image.LANCZOS)
+    im=Image.open(f'{FD}/{fn}.jpg'); r=max(CW/im.width,CH/im.height)*zoom; im=im.resize((round(im.width*r),round(im.height*r)),Image.LANCZOS)
     y=int((im.height-CH)*fy*1.0) if im.height>CH else 0; y=max(0,min(im.height-CH,int(im.height*fy-CH/2)))
-    x=(im.width-CW)//2; im=im.crop((x,y,x+CW,y+CH)).convert('RGBA')
+    x=max(0,min(im.width-CW,int(im.width*fx-CW/2))); im=im.crop((x,y,x+CW,y+CH)).convert('RGBA')
     m=Image.new('L',(CW,CH),0); ImageDraw.Draw(m).rounded_rectangle((0,0,CW-1,CH-1),radius=24,fill=255); im.putalpha(m); return im
 SH=Image.new('RGBA',(CW+60,CH+60),(0,0,0,0)); m=Image.new('L',(CW+60,CH+60),0); ImageDraw.Draw(m).rounded_rectangle((30,40,30+CW,40+CH),radius=24,fill=70); SH.putalpha(m.filter(ImageFilter.GaussianBlur(16)))
 items=[]; tags=[]
 for x,title,photos,t0,tag,tt in COLS:
     f=F(36,800); tw=d.textlength(title,font=f); d.text((x+(BW-tw)/2,70),title,font=f,fill=PINK if 'безтіньова' in title else DK)
     d.line((x+BW/2-60,128,x+BW/2+60,128),fill=PINK,width=3)
-    for i,(fn,fy) in enumerate(photos): items.append((t0+0.3*i,card(fn,fy),(x+(i%2)*(CW+TG),Y0+(i//2)*(CH+GY))))
+    for i,ph in enumerate(photos): items.append((t0+0.3*i,card(*ph),(x+(i%2)*(CW+TG),Y0+(i//2)*(CH+GY))))
     L=Image.new('RGBA',(W,H),(0,0,0,0)); dl=ImageDraw.Draw(L); f2=F(28,600); tw=dl.textlength(tag,font=f2)
     ty=Y0+2*(CH+GY)+12; dl.rounded_rectangle((x+(BW-tw)/2-22,ty,x+(BW+tw)/2+22,ty+48),radius=24,fill=(255,255,255,235)); dl.text((x+(BW-tw)/2,ty+6),tag,font=f2,fill=GR)
     tags.append((tt,L))
