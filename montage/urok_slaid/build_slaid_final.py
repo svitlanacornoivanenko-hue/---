@@ -48,7 +48,7 @@ def ease(x): return 1-(1-x)**3
 def fade(img,a):
     if a>=1: return img
     img=img.copy(); img.putalpha(img.getchannel('A').point(lambda v:int(v*a))); return img
-vf=f'crop=iw/1.5:ih/1.5:(iw-iw/1.5)*0.45:(ih-ih/1.5)*0.55,scale={VW}:{VH}:flags=lanczos,fps={FPS}'
+vf=f'crop=iw/1.6:ih/1.6:(iw-iw/1.6)*0.47:(ih-ih/1.6)*0.55,scale={VW}:{VH}:flags=lanczos,fps={FPS}'
 dec=subprocess.Popen(['ffmpeg','-v','error','-i',SRC,'-vf',vf,'-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
 enc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',SRC,'-map','0:v','-map','1:a','-c:v','libx264','-crf','17','-preset','medium','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',OUT],stdin=subprocess.PIPE)
 n=0
