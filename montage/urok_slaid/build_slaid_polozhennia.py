@@ -19,7 +19,7 @@ def label(x,y,big,small):
     f1=F(40,800); f2=F(28,600); bw=max(d.textlength(big,font=f1),d.textlength(small,font=f2))/SC+50; bh=106
     d.rounded_rectangle([P(x-bw/2,y),P(x+bw/2,y+bh)],radius=24*SC,fill=(255,255,255,238))
     d.text(P(x-d.textlength(big,font=f1)/SC/2,y+12),big,font=f1,fill=PINK); d.text(P(x-d.textlength(small,font=f2)/SC/2,y+62),small,font=f2,fill=DK)
-arrow((330,330),(590,525)); arrow((805,612),(712,580))
+arrow((330,268),(440,350)); arrow((805,612),(712,580))
 arrow((470,965),(670,765),dash=True)
 r=50; d.arc([P(670-r,765-r),P(670+r,765+r)],start=90,end=135,fill=WH,width=5*SC); d.line([P(670,765),P(670,765+60)],fill=WH,width=4*SC)
 label(170,345,'90°','Tertial · до нігтя'); label(800,800,'90°','Tertial · до нігтя'); label(310,968,'45°','безтіньова · світить у кутикулу')
