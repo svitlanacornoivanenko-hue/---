@@ -26,13 +26,23 @@ ctext(d,580,[('Збережи ',DK),('урок',PINK)],F(76,800))
 ctext(d,690,[('щоб повернутися до нього',GR)],F(38,500)); ctext(d,742,[('перед зйомкою',GR)],F(38,500))
 B1=finish(L)
 # блок 2: курс
-cov=Image.open(f'{R}/karusel_visual_lab/01.jpg').convert('RGBA'); ch=760; cw=int(cov.width*ch/cov.height); cov=cov.resize((cw,ch),Image.LANCZOS)
+cov=Image.open(f'{R}/karusel_visual_lab/01.jpg').convert('RGBA'); ch=700; cw=int(cov.width*ch/cov.height); cov=cov.resize((cw,ch),Image.LANCZOS)
 m=Image.new('L',(cw,ch),0); ImageDraw.Draw(m).rounded_rectangle((0,0,cw-1,ch-1),radius=34,fill=255); cov.putalpha(m)
 L=Image.new('RGBA',(W*SC,H*SC),(0,0,0,0)); d=ImageDraw.Draw(L)
 ctext(d,60,[('Чекаю тебе на курсі',DK)],F(46,800))
-B2=finish(L); sh=Image.new('L',(W,H),0); cy0=160; ImageDraw.Draw(sh).rounded_rectangle((CX-cw//2,cy0+18,CX+cw//2,cy0+ch+18),radius=34,fill=110)
+CXC=VW+60+cw//2; TX=VW+60+cw+60; cy0=190
+def tl(y,t,f,c): d.text((TX*SC,y*SC),t,font=f,fill=c)
+def dot(y): d.ellipse(((TX)*SC,(y+14)*SC,(TX+16)*SC,(y+30)*SC),fill=PINK)
+y=250
+dot(y); d.text(((TX+32)*SC,y*SC),'Офлайн-курс',font=F(38,800),fill=DK); d.text(((TX+32)*SC,(y+50)*SC),'у Кропивницькому',font=F(32,500),fill=GR)
+y=410
+dot(y); d.text(((TX+32)*SC,y*SC),'Онлайн-курс',font=F(38,800),fill=DK); d.text(((TX+32)*SC,(y+50)*SC),'відкрито попередній запис',font=F(32,500),fill=GR)
+y=590
+d.rounded_rectangle((TX*SC,y*SC,(TX+470)*SC,(y+120)*SC),radius=30*SC,fill=PINK)
+d.text(((TX+32)*SC,(y+18)*SC),'Старт курсу',font=F(28,600),fill=(255,255,255,255)); d.text(((TX+32)*SC,(y+56)*SC),'лютий 2027',font=F(40,800),fill=(255,255,255,255))
+B2=finish(L); sh=Image.new('L',(W,H),0); ImageDraw.Draw(sh).rounded_rectangle((CXC-cw//2,cy0+18,CXC+cw//2,cy0+ch+18),radius=34,fill=110)
 SHD=Image.new('RGBA',(W,H),(0,0,0,255)); SHD.putalpha(sh.filter(ImageFilter.GaussianBlur(26)))
-B2c=Image.new('RGBA',(W,H),(0,0,0,0)); B2c.alpha_composite(SHD); B2c.alpha_composite(cov,(CX-cw//2,cy0)); B2c.alpha_composite(B2)
+B2c=Image.new('RGBA',(W,H),(0,0,0,0)); B2c.alpha_composite(SHD); B2c.alpha_composite(cov,(CXC-cw//2,cy0)); B2c.alpha_composite(B2)
 T_SAVE=0.6; T_SWAP=4.0
 def ease(x): return 1-(1-x)**3
 def fade(img,a):
