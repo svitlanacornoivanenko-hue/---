@@ -21,7 +21,7 @@ a=L.split()[3]; sh=a.filter(ImageFilter.GaussianBlur(10*SC)).point(lambda v:int(
 o=Image.new('RGBA',L.size,(0,0,0,0)); k=Image.new('RGBA',L.size,(0,0,0,255)); k.putalpha(sh); o.alpha_composite(k); o.alpha_composite(L)
 o.resize((W,H),Image.LANCZOS).save(f'{D}/_ov.png')
 pad=f'tpad=stop_mode=clone:stop_duration={DUR}'
-fc=(f"[0:v]fps=30,{pad},scale={PW}:-2:flags=lanczos,crop={PW}:{H}:0:0,setsar=1[a];"
+fc=(f"[0:v]fps=30,{pad},scale=1200:-2:flags=lanczos,crop={PW}:{H}:145:330,setsar=1[a];"
     f"[1:v]fps=30,{pad},scale={PW}:-2:flags=lanczos,crop={PW}:{H}:0:40,setsar=1[b];"
     f"[a][b]hstack=2[s];[s][2:v]overlay=0:0,format=yuv420p[v]")
 subprocess.run(['ffmpeg','-v','error','-y','-i',f'{U}/dab5cb41-IMG_3573.mov','-i',f'{U}/32600325-IMG_3574.mov','-loop','1','-i',f'{D}/_ov.png',
