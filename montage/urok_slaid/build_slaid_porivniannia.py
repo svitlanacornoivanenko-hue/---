@@ -12,13 +12,13 @@ for cx,cy,rad,a in [(1700,150,500,0.35),(900,1000,520,0.25)]:
 base=Image.fromarray(bg.clip(0,255).astype(np.uint8)).convert('RGBA')
 VW,VH=650,1080
 BW,GX=540,40; TG=16; CW=(BW-TG)//2; CH=400; GY=TG; X1=VW+(W-VW-2*BW-GX)//2; X2=X1+BW+GX; Y0=160
-COLS=[(X1,'Лише 2 лампи Tertial',[('fbc13aa9',0.5),('63dd84ce',0.5),('51a438ce',0.44,1.5,0.44),('VID:zebra_2lampy.mov:200:250',0)],1.0,'глибша картинка',8.3),
-      (X2,'Tertial + безтіньова',[('f6f5bdfa',0.45),('688ffb57',0.55),('04c63646',0.45),('VID:zebra_bezt.mov:200:320',0)],2.6,'світліша картинка',7.1)]
+COLS=[(X1,'Лише 2 лампи Tertial',[('fbc13aa9',0.5),('63dd84ce',0.5),('51a438ce',0.44,1.5,0.44),('VID:zebra_2lampy.mov:200:250:4.45',0)],1.0,'глибша картинка',8.3),
+      (X2,'Tertial + безтіньова',[('f6f5bdfa',0.45),('688ffb57',0.55),('04c63646',0.45),('VID:zebra_bezt.mov:200:320:3.05',0)],2.6,'світліша картинка',7.1)]
 d=ImageDraw.Draw(base)
 VIDS={}
 def vid_frames(spec):
-    _,fn,cx,cy=spec.split(':'); w=680; h=int(w*CH/CW)
-    raw=subprocess.run(['ffmpeg','-v','error','-i',f'{FD}/{fn}','-vf',f'fps={FPS},crop={w}:{h}:{cx}:{cy},scale={CW}:{CH}:flags=lanczos','-f','rawvideo','-pix_fmt','rgb24','-'],capture_output=True).stdout
+    _,fn,cx,cy,end=spec.split(':'); w=680; h=int(w*CH/CW)
+    raw=subprocess.run(['ffmpeg','-v','error','-t',end,'-i',f'{FD}/{fn}','-vf',f'fps={FPS},crop={w}:{h}:{cx}:{cy},scale={CW}:{CH}:flags=lanczos','-f','rawvideo','-pix_fmt','rgb24','-'],capture_output=True).stdout
     m=Image.new('L',(CW,CH),0); ImageDraw.Draw(m).rounded_rectangle((0,0,CW-1,CH-1),radius=24,fill=255)
     out=[]
     for k in range(len(raw)//(CW*CH*3)):
