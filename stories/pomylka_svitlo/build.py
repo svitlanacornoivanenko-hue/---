@@ -39,3 +39,13 @@ cline(Y1-90,[('Якщо в тебе виходить так',DK)],F(50,700),'�
 cline(Y2-90,[('а ти хочеш ',DK),('так',PINK)],F(50,700),'👇')
 cline(1720,[('Наступна сторі ',DK),('саме для тебе',PINK)],F(52,800),'➡️')
 im.alpha_composite(L.resize((W,H),Image.LANCZOS)); im.convert('RGB').save(f'{D}/2.jpg',quality=94); print('ok')
+# 3 — «репост» креативу з обкладинкою + умови
+cv=Image.open(f'{R}/cover/oblozhka_kreatyv_svitlo_3.jpg').convert('RGB')
+bg=cv.filter(ImageFilter.GaussianBlur(45)); bg=Image.blend(bg,Image.new('RGB',(W,H),(28,22,24)),0.32)
+w=600; h=int(cv.height*w/cv.width); card=cv.resize((w,h),Image.LANCZOS); x0=(W-w)//2; y0=400
+sh=Image.new('L',(W,H),0); ImageDraw.Draw(sh).rounded_rectangle((x0,y0+16,x0+w,y0+h+16),radius=40,fill=150); sh=sh.filter(ImageFilter.GaussianBlur(30))
+bg=Image.composite(Image.new('RGB',(W,H),(0,0,0)),bg,sh)
+m=Image.new('L',(w,h),0); ImageDraw.Draw(m).rounded_rectangle((0,0,w-1,h-1),radius=40,fill=255); bg.paste(card,(x0,y0),m)
+im3=put(bg.convert('RGBA'),[(1,'Забирай *безкоштовний урок*','🎁')],230,shade=0,bsz=56)
+im3=put(im3,[(0,'Підпишись · зроби репост',None),(0,'і напиши в коментарях «СВІТЛО»','💌')],1500,shade=0,rsz=44)
+im3.convert('RGB').save(f'{D}/3.jpg',quality=94); print('ok3')
