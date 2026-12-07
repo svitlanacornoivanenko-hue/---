@@ -18,17 +18,13 @@ im.convert('RGB').save(f'{D}/1.jpg',quality=94)
 def F(s,w): f=ImageFont.truetype(f'{R}/styl/fonts/Montserrat%5Bwght%5D.ttf',s*SC); f.set_variation_by_axes([w]); return f
 EM=ImageFont.truetype('/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf',109)
 DK=(45,36,40,255); PINK=(226,104,160,255)
-yy,xx=np.mgrid[0:H,0:W].astype(np.float32)
-bg=np.array([250,245,245])*(1-yy[...,None]/H)+np.array([246,228,235])*(yy[...,None]/H)
-for cx,cy,rad,a in [(950,250,520,0.35),(100,1700,560,0.3)]:
-    m=np.exp(-(((xx-cx)**2+(yy-cy)**2)/(2*(rad/2)**2)))[...,None]*a; bg=bg*(1-m)+np.array([246,180,210])*m
-im=Image.fromarray(bg.clip(0,255).astype(np.uint8)).convert('RGBA')
+im=Image.new('RGBA',(W,H),(246,241,241,255))  # рівний світлий фон, як у сторі з розбором сторінок
+
 PW,PH=600,640
 def photo(p,X,Y,fy=0.5):
     ph=Image.open(p).convert('RGB'); r=max(PW/ph.width,PH/ph.height); ph=ph.resize((round(ph.width*r),round(ph.height*r)),Image.LANCZOS)
     x=(ph.width-PW)//2; y=int((ph.height-PH)*fy); ph=ph.crop((x,y,x+PW,y+PH)).convert('RGBA')
-    m=Image.new('L',(PW,PH),0); ImageDraw.Draw(m).rounded_rectangle((0,0,PW-1,PH-1),radius=34,fill=255); ph.putalpha(m)
-    s=Image.new('L',(W,H),0); ImageDraw.Draw(s).rounded_rectangle((X,Y+16,X+PW,Y+PH+16),radius=34,fill=110); s=s.filter(ImageFilter.GaussianBlur(24))
+    s=Image.new('L',(W,H),0); ImageDraw.Draw(s).rectangle((X,Y+14,X+PW,Y+PH+14),fill=110); s=s.filter(ImageFilter.GaussianBlur(24))
     k=Image.new('RGBA',(W,H),(0,0,0,255)); k.putalpha(s); im.alpha_composite(k); im.alpha_composite(ph,(X,Y))
 PX=(W-PW)//2; Y1,Y2=230,1000
 photo(f'{D}/src_pohano.jpg',PX,Y1,0.25); photo(f'{D}/src_dobre.jpg',PX,Y2,0.42)
