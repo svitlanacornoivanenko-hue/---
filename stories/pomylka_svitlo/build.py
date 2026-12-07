@@ -27,7 +27,7 @@ def photo(p,X,Y,fy=0.5):
     s=Image.new('L',(W,H),0); ImageDraw.Draw(s).rectangle((X,Y+14,X+PW,Y+PH+14),fill=110); s=s.filter(ImageFilter.GaussianBlur(24))
     k=Image.new('RGBA',(W,H),(0,0,0,255)); k.putalpha(s); im.alpha_composite(k); im.alpha_composite(ph,(X,Y))
 PX=(W-PW)//2; Y1,Y2=230,1000
-photo(f'{D}/src_pohano.jpg',PX,Y1,0.25); photo(f'{D}/src_dobre.jpg',PX,Y2,0.42)
+photo(f'{D}/src_pohano.jpg',PX,Y1,0.25); photo(f'{D}/src_dobre.jpg',PX,Y2,0.4)
 L=Image.new('RGBA',(W*SC,H*SC),(0,0,0,0)); d=ImageDraw.Draw(L)
 def emoji(e,x,y,h):
     ei=Image.new('RGBA',(160,160),(0,0,0,0)); ImageDraw.Draw(ei).text((10,10),e,font=EM,embedded_color=True); ei=ei.crop(ei.getbbox()); ei=ei.resize((int(ei.width*h*SC/ei.height),h*SC),Image.LANCZOS); L.alpha_composite(ei,(int(x*SC),int(y*SC)))
