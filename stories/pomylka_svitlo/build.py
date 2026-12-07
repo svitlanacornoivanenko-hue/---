@@ -23,23 +23,23 @@ bg=np.array([250,245,245])*(1-yy[...,None]/H)+np.array([246,228,235])*(yy[...,No
 for cx,cy,rad,a in [(950,250,520,0.35),(100,1700,560,0.3)]:
     m=np.exp(-(((xx-cx)**2+(yy-cy)**2)/(2*(rad/2)**2)))[...,None]*a; bg=bg*(1-m)+np.array([246,180,210])*m
 im=Image.fromarray(bg.clip(0,255).astype(np.uint8)).convert('RGBA')
-PW,PH=470,620
+PW,PH=600,640
 def photo(p,X,Y,fy=0.5):
     ph=Image.open(p).convert('RGB'); r=max(PW/ph.width,PH/ph.height); ph=ph.resize((round(ph.width*r),round(ph.height*r)),Image.LANCZOS)
     x=(ph.width-PW)//2; y=int((ph.height-PH)*fy); ph=ph.crop((x,y,x+PW,y+PH)).convert('RGBA')
     m=Image.new('L',(PW,PH),0); ImageDraw.Draw(m).rounded_rectangle((0,0,PW-1,PH-1),radius=34,fill=255); ph.putalpha(m)
     s=Image.new('L',(W,H),0); ImageDraw.Draw(s).rounded_rectangle((X,Y+16,X+PW,Y+PH+16),radius=34,fill=110); s=s.filter(ImageFilter.GaussianBlur(24))
     k=Image.new('RGBA',(W,H),(0,0,0,255)); k.putalpha(s); im.alpha_composite(k); im.alpha_composite(ph,(X,Y))
-PX=W-PW-70; Y1,Y2=230,960
-photo(f'{D}/src_pohano.jpg',PX,Y1,0.4); photo(f'{D}/src_dobre.jpg',PX,Y2,0.42)
+PX=(W-PW)//2; Y1,Y2=230,1000
+photo(f'{D}/src_pohano.jpg',PX,Y1,0.25); photo(f'{D}/src_dobre.jpg',PX,Y2,0.42)
 L=Image.new('RGBA',(W*SC,H*SC),(0,0,0,0)); d=ImageDraw.Draw(L)
 def emoji(e,x,y,h):
     ei=Image.new('RGBA',(160,160),(0,0,0,0)); ImageDraw.Draw(ei).text((10,10),e,font=EM,embedded_color=True); ei=ei.crop(ei.getbbox()); ei=ei.resize((int(ei.width*h*SC/ei.height),h*SC),Image.LANCZOS); L.alpha_composite(ei,(int(x*SC),int(y*SC)))
-def block(y,l1,l2,col):
-    d.text((70*SC,y*SC),l1,font=F(50,500),fill=DK); d.text((70*SC,(y+66)*SC),l2,font=F(58,800),fill=col); emoji('➡️',70,y+150,70)
-block(Y1+PH//2-130,'Якщо в тебе','виходить так',DK)
-block(Y2+PH//2-130,'а ти хочеш','так',PINK)
-t1='Наступна сторі'; t2='саме для тебе'
-f=F(60,800); d.text(((W*SC-d.textlength(t1,font=f))/2,1660*SC),t1,font=f,fill=DK)
-w2=d.textlength(t2,font=f)+80*SC; x2=(W*SC-w2)/2; d.text((x2,1740*SC),t2,font=f,fill=PINK); emoji('👇',(x2+d.textlength(t2,font=f))/SC+14,1745,62)
+def cline(y,parts,f,emo=None):
+    tw=sum(d.textlength(t,font=f) for t,_ in parts); ew=(f.size*1.1+14*SC) if emo else 0; x=(W*SC-tw-ew)/2
+    for t,c in parts: d.text((x,y*SC),t,font=f,fill=c); x+=d.textlength(t,font=f)
+    if emo: emoji(emo,x/SC+14,y+4,int(f.size/SC))
+cline(Y1-90,[('Якщо в тебе виходить так',DK)],F(50,700),'👇')
+cline(Y2-90,[('а ти хочеш ',DK),('так',PINK)],F(50,700),'👇')
+cline(1720,[('Наступна сторі ',DK),('саме для тебе',PINK)],F(52,800),'➡️')
 im.alpha_composite(L.resize((W,H),Image.LANCZOS)); im.convert('RGB').save(f'{D}/2.jpg',quality=94); print('ok')
