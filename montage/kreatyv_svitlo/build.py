@@ -22,7 +22,7 @@ def title(fn,rows):
     ov=Image.new('RGBA',(W,H),(0,0,0,0)); dk=Image.new('RGBA',(W,H),(22,17,15,255)); dk.putalpha(g); ov.alpha_composite(dk); ov.alpha_composite(o); ov.save(fn)
 PINK=(246,168,202,255); WH=(255,255,255,255)
 T1=f'{T}/title1.png'; title(T1,[('БЕЗКОШТОВНИЙ УРОК',74,800,WH,175,None),('по світлу для зйомки на клієнтах',46,700,PINK,282,None)])
-T2=f'{T}/title2.png'; title(T2,[('«СВІТЛО»',128,800,PINK,150,None),('в дірект і забирай урок',48,600,WH,315,'💌')])
+T2=f'{T}/title2.png'; title(T2,[('«СВІТЛО»',128,800,PINK,150,None),('в коментарі і забирай урок',48,600,WH,315,'💬')])
 # (файл, старт, тривалість, голос?, [(t0,t1,lines або png,y)])
 SEG=[
  (HOOK,0.0,6.9,True,[(0,6.9,T1,0),
