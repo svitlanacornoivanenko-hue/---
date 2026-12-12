@@ -1,4 +1,4 @@
-# Креатив для таргету з усіх відео: заклик «СВІТЛО» на початку (її голос) → B-roll під голос → результати → заклик ще раз
+# Креатив для таргету з усіх відео, БЕЗ звуку (озвучку Світлана записує сама): заклик «СВІТЛО» на початку → процес → результати → заклик ще раз
 # python3 build.py <папка з відео> <arrows.mp4 — лампи зі стрілками без написів> <out.mp4>
 import sys, os, subprocess
 U, ARR, OUT = sys.argv[1:4]
@@ -9,14 +9,14 @@ def V(k):
     if k == 'ARR': return ARR
     return os.path.join(U, next(f for f in os.listdir(U) if f.startswith(k + '-')))
 # (відео, старт, тривалість у джерелі, швидкість)
-CL = [('eba869b7', 0.0, 2.455, 1),            # «Пиши слово світло в дірект…» — заклик одразу
+CL = [('f3b4c8bf', 1.0, 2.5, 1),              # гарний результат + заклик одразу
       ('dbdc28bd', 0.3, 1.85, 1),             # лампи + телефон на штативі
       ('ARR', 2.4, 2.0, 1.6),                 # поворот лампи зі стрілкою
+      ('ARR', 8.4, 1.8, 1.6),                 # безтіньова лампа вниз
       ('2031cbfd', 3.0, 1.3, 1),              # налаштування камери (фокус)
       ('212453cb', 0.5, 0.65, 1), ('dab5cb41', 1.0, 0.6, 1), ('e1b0c409', 1.0, 0.6, 1), ('f413f977', 0.5, 0.65, 1),
       ('ARR', 14.4, 2.466, 1)]                # рожеві + бордо нігті
 D = [c[2] / c[3] for c in CL]; TOT = sum(D); st = [sum(D[:i]) for i in range(len(D))]
-V1 = st[1]; V2 = V1 + 6.9                     # голос гачка (bae2a7b7 0–6.9) іде під B-roll
 FD = os.path.join(R, '..', '..', 'styl', 'fonts', 'Montserrat%5Bwght%5D.ttf')
 EM = ImageFont.truetype('/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf', 109)
 PINK = (246, 168, 202, 255); WH = (255, 255, 255, 255)
@@ -33,10 +33,10 @@ def title(fn, rows, shade=60):
     g = Image.new('L', (W, H), 0); ImageDraw.Draw(g).rounded_rectangle((50, min(ys) - 50, 1030, max(ys) + 40), radius=120, fill=shade); g = g.filter(ImageFilter.GaussianBlur(55))
     ov = Image.new('RGBA', (W, H), (0, 0, 0, 0)); dk = Image.new('RGBA', (W, H), (22, 17, 15, 255)); dk.putalpha(g); ov.alpha_composite(dk); ov.alpha_composite(o); ov.save(fn)
 TX = [(0, st[1], 'T', [('«СВІТЛО»', 128, 800, PINK, 120, None), ('пиши в Директ і забирай урок', 48, 600, WH, 285, '💌')]),
-      (V1, V1 + 1.85, 'L', [(1, 'Безкоштовний урок по *світлу*', None)]),
-      (V1 + 1.85, V1 + 4.4, 'L', [(1, 'для зйомки манікюру', None), (1, '*на клієнтах*', None)]),
-      (V1 + 4.4, st[8], 'L', [(1, 'якщо хочеш, щоб твої роботи', None), (1, 'виглядали *дорого*', None)]),
-      (st[8], TOT, 'L', [(1, 'Пиши *«СВІТЛО»* в Директ', None), (0, 'урок безкоштовний', '🤍')])]
+      (st[1], st[3], 'L', [(1, 'Безкоштовний урок по *світлу*', None), (1, 'для зйомки *на клієнтах*', None)]),
+      (st[3], st[5], 'L', [(1, 'Які лампи взяти', None), (1, 'і як їх *направити*', None)]),
+      (st[5], st[9], 'L', [(1, 'щоб твої роботи', None), (1, 'виглядали *дорого*', None)]),
+      (st[9], TOT, 'L', [(1, 'Пиши *«СВІТЛО»* в Директ', None), (0, 'урок безкоштовний', '🤍')])]
 ins = []; fl = []
 for i, (k, ss, du, sp) in enumerate(CL):
     ins += ['-ss', str(ss), '-t', str(du), '-i', V(k)]
@@ -45,15 +45,13 @@ n = len(CL); fl.append(''.join(f'[c{i}]' for i in range(n)) + f'concat=n={n}:v=1
 for j, (a, b, kind, rows) in enumerate(TX):
     fn = f'{T}/t{j}.png'
     if kind == 'T': title(fn, rows)
-    else: ovtext.render(rows, 140, fn, shade=95 if j == 2 else 70, bsz=58, rsz=50)
+    else: ovtext.render(rows, 140, fn, shade=95 if j in (1, 2) else 70, bsz=58, rsz=50)
     ins += ['-loop', '1', '-t', str(TOT), '-i', fn]
     fl.append(f"[{n + j}:v]format=rgba,fade=in:st={a}:d=0.15:alpha=1,fade=out:st={b - 0.15}:d=0.15:alpha=1[o{j}]")
     fl.append(f"[v{j}][o{j}]overlay=0:0:shortest=1[v{j + 1}]")
 m = n + len(TX)
-ins += ['-i', V('eba869b7'), '-ss', '0', '-t', '6.9', '-i', V('bae2a7b7')]
-fl.append(f"[{m}:a]atrim=0:{st[1]},asetpts=PTS-STARTPTS,aresample=44100[a1]")
-fl.append(f"[{m + 1}:a]atrim=0:6.9,asetpts=PTS-STARTPTS,aresample=44100,afade=out:st=6.6:d=0.3[a2]")
-fl.append(f"[a1][a2]concat=n=2:v=0:a=1,apad,atrim=0:{TOT},loudnorm=I=-15:TP=-1.5,aresample=44100[au]")
+ins += ['-f', 'lavfi', '-t', str(TOT), '-i', 'anullsrc=r=44100:cl=stereo']  # тиха доріжка
+fl.append(f'[{m}:a]acopy[au]')
 subprocess.run(['ffmpeg', '-v', 'error', '-y', *ins, '-filter_complex', ';'.join(fl), '-map', f'[v{len(TX)}]', '-map', '[au]', '-t', str(TOT),
                 '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', OUT], check=True)
 for f in os.listdir(T): os.remove(os.path.join(T, f))
