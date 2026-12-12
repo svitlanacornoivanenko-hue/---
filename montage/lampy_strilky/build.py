@@ -60,12 +60,12 @@ def fade(t, a, b, f=0.25):
 # (початок, кінець, функція(t) -> шар)
 TITLE = os.path.join(os.path.dirname(OUT), '_title.png')
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'stories', 'nalashtuvannia')); import ovtext
-ovtext.render([(1, 'Не знала, що після *таких дій*', None), (1, 'виходять *такі відео*', None)], 95, TITLE, shade=120, bsz=60)
+ovtext.render([(1, 'Не знала, що після *таких дій*', None), (1, 'виходять *такі відео*', None)], 95, TITLE, shade=55, bsz=60)
 _t = Image.open(TITLE).convert('RGBA'); TIT0 = Image.new('RGBA', (W, H), (0, 0, 0, 0)); TIT0.alpha_composite(_t, (0, 0))
 # правий край другого рядка заголовка -> там стрілка вбік
 _a = np.array(TIT0.split()[3])[175:245]; _xs = np.where((_a > 200).any(0))[0]; AX = int(_xs.max()) + 28; AY = 210
 CTA = os.path.join(os.path.dirname(OUT), '_cta.png')
-CY = ovtext.render([(1, 'Хочеш вміти *так само*?', None), (0, 'Читай опис під відео', None)], 1600, CTA, shade=120, bsz=60, rsz=48)
+CY = ovtext.render([(1, 'Хочеш вміти *так само*?', None), (0, 'Читай опис під відео', None)], 95, CTA, shade=55, bsz=60, rsz=48)
 CT = Image.open(CTA).convert('RGBA'); T_NAILS, T_CTA = 12.47, 14.40
 
 def side_arrow(x, y, L, p):
