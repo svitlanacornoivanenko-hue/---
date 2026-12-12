@@ -60,8 +60,23 @@ def fade(t, a, b, f=0.25):
 # (початок, кінець, функція(t) -> шар)
 TITLE = os.path.join(os.path.dirname(OUT), '_title.png')
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'stories', 'nalashtuvannia')); import ovtext
-ovtext.render([(1, 'Не знала, що після *таких дій*', None), (1, 'виходять *такі відео*', '😍')], 95, TITLE, shade=120, bsz=60)
-TIT = Image.open(TITLE).convert('RGBA')
+ovtext.render([(1, 'Не знала, що після *таких дій*', None), (1, 'виходять *такі відео*', None)], 95, TITLE, shade=120, bsz=60)
+_t = Image.open(TITLE).convert('RGBA'); TIT0 = Image.new('RGBA', (W, H), (0, 0, 0, 0)); TIT0.alpha_composite(_t, (0, 0))
+# правий край другого рядка заголовка -> там стрілка вбік
+_a = np.array(TIT0.split()[3])[175:245]; _xs = np.where((_a > 200).any(0))[0]; AX = int(_xs.max()) + 28; AY = 210
+CTA = os.path.join(os.path.dirname(OUT), '_cta.png')
+CY = ovtext.render([(1, 'Хочеш вміти *так само*?', None), (0, 'Читай опис під відео', None)], 1600, CTA, shade=120, bsz=60, rsz=48)
+CT = Image.open(CTA).convert('RGBA'); T_NAILS, T_CTA = 12.47, 14.40
+
+def side_arrow(x, y, L, p):
+    l = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(l)
+    x1 = x + L * p
+    d.line([(x, y), (x1 - 24, y)], fill=PK, width=12); head(d, (x1, y), 0, 46)
+    return outline(l)
+
+def with_alpha(l, k):
+    if k >= 1: return l
+    l = l.copy(); l.putalpha(l.split()[3].point(lambda v: int(v * k))); return l
 EL = [
  (1.30, 2.40, lambda t: down_arrow(175, 690, 260, ease((t - 1.30) / 0.45))),
  (2.40, 8.20, lambda t: rot_arc(185, 1330, 225, 215, 300, ease((t - 2.40) / 0.6), '', None)),
@@ -71,13 +86,21 @@ EL = [
 ]
 
 def frame_overlay(t):
-    out = TIT.copy()
+    out = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    k = fade(t, -1, T_NAILS)
+    if k > 0:
+        b = 8 * math.sin(t * 2 * math.pi * 1.2) if t > 0.6 else 0
+        out.alpha_composite(with_alpha(TIT0, k)); out.alpha_composite(with_alpha(glow(side_arrow(AX + b, AY, 95, ease(t / 0.6))), k))
+    k = fade(t, T_CTA, 99)
+    if k > 0:
+        b = 10 * abs(math.sin((t - T_CTA) * math.pi * 1.3))
+        out.alpha_composite(with_alpha(CT, k)); out.alpha_composite(with_alpha(glow(down_arrow(540, CY + 8 + b, 105, ease((t - T_CTA - 0.2) / 0.4))), k))
     for a, b, fn in EL:
         k = fade(t, a, b)
         if k <= 0: continue
         g = glow(fn(t))
         if k < 1: g.putalpha(g.split()[3].point(lambda v: int(v * k)))
-        out = g if out is None else Image.alpha_composite(out, g)
+        out.alpha_composite(g)
     return out
 
 dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', SRC, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
@@ -92,4 +115,4 @@ while True:
     if ov is not None:
         im = Image.frombuffer('RGB', (W, H), buf).convert('RGBA'); im.alpha_composite(ov); buf = im.convert('RGB').tobytes()
     enc.stdin.write(buf); n += 1
-enc.stdin.close(); enc.wait(); os.remove(TITLE); print('frames', n)
+enc.stdin.close(); enc.wait(); os.remove(TITLE); os.remove(CTA); print('frames', n)
