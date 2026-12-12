@@ -1,0 +1,88 @@
+# Стрілки на відео з лампами: опускання ↓, поворот 90°, безтіньова лампа під 45°
+import sys, os, math, subprocess, numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+SRC, OUT = sys.argv[1:3]
+W, H, FPS = 1080, 1920, 30
+FD = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'styl', 'fonts', 'Montserrat%5Bwght%5D.ttf')
+def font(sz, wt=800):
+    f = ImageFont.truetype(FD, sz); f.set_variation_by_axes([wt]); return f
+WH = (255, 255, 255, 255); LW = 9
+
+def glow(layer, r=10, k=0.55):
+    a = layer.split()[3].filter(ImageFilter.GaussianBlur(r)).point(lambda v: int(v * k))
+    o = Image.new('RGBA', layer.size, (0, 0, 0, 0)); sh = Image.new('RGBA', layer.size, (20, 15, 15, 255)); sh.putalpha(a)
+    o.alpha_composite(sh); o.alpha_composite(layer); return o
+
+def head(d, tip, ang, s=34):
+    # наконечник стрілки: tip — вістря, ang — напрям руху (рад)
+    a1, a2 = ang + math.radians(150), ang - math.radians(150)
+    d.polygon([tip, (tip[0] + s * math.cos(a1), tip[1] + s * math.sin(a1)), (tip[0] + s * math.cos(a2), tip[1] + s * math.sin(a2))], fill=WH)
+
+def down_arrow(x, y0, L, p):
+    l = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(l)
+    y1 = y0 + L * p
+    d.line([(x, y0), (x, y1 - 20)], fill=WH, width=LW); head(d, (x, y1), math.pi / 2, 40)
+    return l
+
+def rot_arc(cx, cy, r, a0, a1, p, label, lpos, cw=True):
+    l = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(l)
+    end = a0 + (a1 - a0) * p
+    lo, hi = (a0, end) if end >= a0 else (end, a0)
+    d.arc([cx - r, cy - r, cx + r, cy + r], lo, hi, fill=WH, width=LW)
+    t = math.radians(end); tip = (cx + r * math.cos(t), cy + r * math.sin(t))
+    tang = t + (math.pi / 2 if a1 > a0 else -math.pi / 2)
+    head(d, tip, tang, 40)
+    if p > 0.5:
+        f = font(74); d.text(lpos, label, font=f, fill=WH, anchor='mm')
+    return l
+
+def angle45(ox, oy, p):
+    # схема збоку: стіл, лампа під 45°, дуга і підпис
+    l = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(l)
+    d.line([(ox - 20, oy), (ox + 250, oy)], fill=WH, width=LW)
+    ang = math.radians(-45 * p); L = 250
+    ex, ey = ox + L * math.cos(ang), oy + L * math.sin(ang)
+    d.line([(ox, oy), (ex, ey)], fill=WH, width=20)
+    r = 120
+    d.arc([ox - r, oy - r, ox + r, oy + r], -45 * p, 0, fill=WH, width=6)
+    if p > 0.6:
+        d.text((ox + 175, oy - 62), '45°', font=font(74), fill=WH, anchor='lm')
+    return l
+
+def ease(t): t = max(0, min(1, t)); return 1 - (1 - t) ** 3
+def fade(t, a, b, f=0.25):
+    if t < a or t > b: return 0
+    return min(1, (t - a) / f, (b - t) / f)
+
+# (початок, кінець, функція(t) -> шар)
+EL = [
+ (1.30, 2.40, lambda t: down_arrow(430, 1000, 250, ease((t - 1.30) / 0.45))),
+ (2.40, 8.20, lambda t: rot_arc(185, 1330, 225, 215, 300, ease((t - 2.40) / 0.6), '90°', (215, 1035))),
+ (4.30, 5.30, lambda t: down_arrow(985, 1000, 250, ease((t - 4.30) / 0.45))),
+ (6.45, 8.20, lambda t: rot_arc(895, 1330, 225, 325, 240, ease((t - 6.45) / 0.45), '90°', (865, 1035))),
+ (8.50, 12.40, lambda t: angle45(700, 760, ease((t - 8.50) / 0.8))),
+]
+
+def frame_overlay(t):
+    out = None
+    for a, b, fn in EL:
+        k = fade(t, a, b)
+        if k <= 0: continue
+        g = glow(fn(t))
+        if k < 1: g.putalpha(g.split()[3].point(lambda v: int(v * k)))
+        out = g if out is None else Image.alpha_composite(out, g)
+    return out
+
+dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', SRC, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
+enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
+                        '-i', SRC, '-map', '0:v', '-map', '1:a?', '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-pix_fmt', 'yuv420p',
+                        '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', OUT], stdin=subprocess.PIPE)
+n = 0; fs = W * H * 3
+while True:
+    buf = dec.stdout.read(fs)
+    if len(buf) < fs: break
+    t = n / FPS; ov = frame_overlay(t)
+    if ov is not None:
+        im = Image.frombuffer('RGB', (W, H), buf).convert('RGBA'); im.alpha_composite(ov); buf = im.convert('RGB').tobytes()
+    enc.stdin.write(buf); n += 1
+enc.stdin.close(); enc.wait(); print('frames', n)
