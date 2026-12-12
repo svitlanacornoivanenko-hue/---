@@ -2,6 +2,7 @@
 import sys, os, math, subprocess, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 SRC, OUT = sys.argv[1:3]
+NOTEXT = bool(os.environ.get('NOTEXT'))  # тільки стрілки, без написів (для креативу)
 W, H, FPS = 1080, 1920, 30
 FD = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'styl', 'fonts', 'Montserrat%5Bwght%5D.ttf')
 def font(sz, wt=800):
@@ -87,11 +88,11 @@ EL = [
 
 def frame_overlay(t):
     out = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    k = fade(t, -1, T_NAILS)
+    k = 0 if NOTEXT else fade(t, -1, T_NAILS)
     if k > 0:
         b = 8 * math.sin(t * 2 * math.pi * 1.2) if t > 0.6 else 0
         out.alpha_composite(with_alpha(TIT0, k)); out.alpha_composite(with_alpha(glow(side_arrow(AX + b, AY, 95, ease(t / 0.6))), k))
-    k = fade(t, T_CTA, 99)
+    k = 0 if NOTEXT else fade(t, T_CTA, 99)
     if k > 0:
         b = 10 * abs(math.sin((t - T_CTA) * math.pi * 1.3))
         out.alpha_composite(with_alpha(CT, k)); out.alpha_composite(with_alpha(glow(down_arrow(540, CY + 8 + b, 105, ease((t - T_CTA - 0.2) / 0.4))), k))
