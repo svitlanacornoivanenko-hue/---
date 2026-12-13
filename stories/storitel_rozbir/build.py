@@ -27,12 +27,47 @@ sv(text(im, [(1, 'Пам\'ятаєте, я пропонувала', None), (1, '
              (0, 'Так от, хочу з вами дечим *поділитись*', '🤍')], 250), 1)
 # 2 — телефон на штативі: текст унизу на підвіконні
 im = fit('029f41b4', 0.5)
-sv(text(im, [(1, 'До мене звернулась *дівчинка*', None), (0, 'Ми домовились, що все робитимемо', None),
-             (0, 'в *особистих повідомленнях*', None), (0, 'і не виставлятимемо в сторіс', '🤫')], 1430), 2)
-# 3 — рожевий жакет: текст унизу
-im = fit('828d8116', 0.5)
-sv(text(im, [(1, 'Моя задача була — *підсвітити*', None), (1, 'і показати сторінку збоку:', None),
-             (0, 'що вже *добре*, що можна *покращити*,', None), (0, 'а що навпаки краще *прибрати*', '✨')], 1410), 3)
+sv(text(im, [(1, 'До мене звернулась *дівчинка*', None), (0, 'Ми домовились, що розбір зроблю', None),
+             (0, 'в *особистих повідомленнях*', '💬')], 1470), 2)
+# 3 — схема на однотонному світлому фоні: що добре / що покращити / що прибрати
+from PIL import ImageFont
+SC = 2; DK = (40, 32, 34); PK = (236, 120, 170); BG = (247, 241, 241)
+EM = ImageFont.truetype('/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf', 109)
+def MF(sz, wt):
+    f = ImageFont.truetype(f'{R}/styl/fonts/Montserrat%5Bwght%5D.ttf', sz * SC); f.set_variation_by_axes([wt]); return f
+L = Image.new('RGB', (W * SC, H * SC), BG); d = ImageDraw.Draw(L)
+def cline(parts, y, f):
+    tw = sum(d.textlength(t, font=f) for t, _ in parts); x = (W * SC - tw) / 2
+    for t, c in parts: d.text((x, y * SC), t, font=f, fill=c); x += d.textlength(t, font=f)
+cline([('Моя задача була — ', DK), ('підсвітити', PK)], 330, MF(54, 700))
+cline([('і показати сторінку збоку', DK)], 404, MF(54, 700))
+d.line(((W / 2 - 60) * SC, 500 * SC, (W / 2 + 60) * SC, 500 * SC), fill=PK, width=3 * SC)
+ITEMS = [('ok', 'Що вже ', 'добре', 'сильні сторони, які варто залишити'),
+         ('up', 'Що можна ', 'покращити', 'оформлення, шапка профілю, контент'),
+         ('x', 'Що краще ', 'прибрати', 'те, що заважає клієнтці записатись')]
+y = 600
+for ic, a1, a2, sub in ITEMS:
+    x0, x1, h = 90, 990, 270
+    sh = Image.new('L', L.size, 0); ImageDraw.Draw(sh).rounded_rectangle((x0 * SC, (y + 12) * SC, x1 * SC, (y + h + 12) * SC), radius=44 * SC, fill=60)
+    L = Image.composite(Image.new('RGB', L.size, (120, 90, 95)), L, sh.filter(ImageFilter.GaussianBlur(28 * SC))); d = ImageDraw.Draw(L)
+    d.rounded_rectangle((x0 * SC, y * SC, x1 * SC, (y + h) * SC), radius=44 * SC, fill=(255, 255, 255))
+    cx, cy, r = 205, y + h / 2, 62
+    d.ellipse(((cx - r) * SC, (cy - r) * SC, (cx + r) * SC, (cy + r) * SC), fill=(253, 228, 238))
+    w = 9 * SC
+    if ic == 'ok': d.line(((cx - 26) * SC, cy * SC, (cx - 6) * SC, (cy + 22) * SC, (cx + 28) * SC, (cy - 22) * SC), fill=PK, width=w, joint='curve')
+    if ic == 'up':
+        d.line((cx * SC, (cy + 28) * SC, cx * SC, (cy - 20) * SC), fill=PK, width=w)
+        d.polygon(((cx * SC, (cy - 34) * SC), ((cx - 24) * SC, (cy - 8) * SC), ((cx + 24) * SC, (cy - 8) * SC)), fill=PK)
+    if ic == 'x':
+        for s1 in (-1, 1): d.line(((cx - 22) * SC, (cy - 22 * s1) * SC, (cx + 22) * SC, (cy + 22 * s1) * SC), fill=PK, width=w)
+    f = MF(46, 700); tx = 300
+    d.text((tx * SC, (y + 78) * SC), a1, font=f, fill=DK); d.text((tx * SC + d.textlength(a1, font=f), (y + 78) * SC), a2, font=f, fill=PK)
+    d.text((tx * SC, (y + 148) * SC), sub, font=MF(31, 400), fill=(110, 96, 99))
+    y += h + 50
+cline([('Чесно, з турботою і без «води»', (110, 96, 99))], y + 40, MF(34, 500))
+e = Image.new('RGBA', (160, 160), (0, 0, 0, 0)); ImageDraw.Draw(e).text((10, 10), '💗', font=EM, embedded_color=True); e = e.crop(e.getbbox()); e = e.resize((40 * SC, int(e.height * 40 * SC / e.width)), Image.LANCZOS)
+tw = d.textlength('Чесно, з турботою і без «води»', font=MF(34, 500)); L.paste(e, (int((W * SC + tw) / 2 + 14 * SC), int((y + 44) * SC)), e)
+sv(L.resize((W, H), Image.LANCZOS), 3)
 # 4 — відгук: скріни карточками на розмитому фото
 bg = fit('029f41b4', 0.5, blur=18)
 bg = text(bg, [(1, 'Після повного аналізу', None), (1, 'і рекомендацій я отримала', None), (1, '*такий відгук*', '💌')], 250, shade=130)
