@@ -6,7 +6,7 @@ R = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(
 T = os.path.join(os.path.dirname(os.path.abspath(OUT)), '_tmp_pu'); os.makedirs(T, exist_ok=True)
 V = lambda k: os.path.join(U, next(f for f in os.listdir(U) if f.startswith(k + '-')))
 # 1) я опускаю лампи (ще без прокручування) 2) два кадри з телефоном 3) три кадри нігтів
-CL = [('046c5cd9', 0.3, 1.1), ('dbdc28bd', 0.3, 0.8), ('69c25ed7', 0.6, 0.8),
+CL = [('405a2d11', 0.0, 1.13), ('dbdc28bd', 0.3, 0.8), ('69c25ed7', 0.6, 0.8),
       ('64c2b3aa', 0.3, 1.5), ('7f57a314', 0.5, 1.5), ('f4a2ab2b', 0.4, 1.4)]
 D = [c[2] for c in CL]; TOT = sum(D); st = [sum(D[:i]) for i in range(len(D))]
 # (початок, кінець, рядки, y) — текст угорі, щоб не закривати обличчя і нігті
