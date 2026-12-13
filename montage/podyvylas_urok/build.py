@@ -7,7 +7,7 @@ T = os.path.join(os.path.dirname(os.path.abspath(OUT)), '_tmp_pu'); os.makedirs(
 V = lambda k: os.path.join(U, next(f for f in os.listdir(U) if f.startswith(k + '-')))
 # 1) я опускаю лампи (ще без прокручування) 2) два кадри з телефоном 3) три кадри нігтів
 CL = [('046c5cd9', 0.3, 1.1), ('dbdc28bd', 0.3, 0.8), ('69c25ed7', 0.6, 0.8),
-      ('64c2b3aa', 0.3, 1.5), ('7f57a314', 0.5, 1.5), ('bfae3013', 0.3, 1.2)]
+      ('64c2b3aa', 0.3, 1.5), ('7f57a314', 0.5, 1.5), ('f4a2ab2b', 0.4, 1.4)]
 D = [c[2] for c in CL]; TOT = sum(D); st = [sum(D[:i]) for i in range(len(D))]
 # (початок, кінець, рядки, y) — текст угорі, щоб не закривати обличчя і нігті
 TX = [(0, st[3], [(1, 'ти подивилась мій урок', None), (1, 'по *світлу*:', None)], 120),
