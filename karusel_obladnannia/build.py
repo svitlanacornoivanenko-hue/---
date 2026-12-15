@@ -115,7 +115,7 @@ item(4, '03', v4, 'Світло', 'БЕЗТІНЬОВА ЛАМПА + 2 TERTIAL',
 c = Image.new('RGB', (W, H), BG); d = ImageDraw.Draw(c)
 spaced(d, 80, 80, 'ДЛЯ ЯКІСНОГО КАДРУ', M(22, 600), GREY, 5)
 # фото нігтів цілим (вертикально) зліва, текст справа
-c = card(c, Image.open(f'{R}/montage/urok_slaid/nigti_1.jpg').convert('RGB'), 80, 150, 470, 836); d = ImageDraw.Draw(c)
+c = card(c, ImageOps.exif_transpose(Image.open(f'{OUT}/src_nigti.jpg')).convert('RGB'), 80, 150, 470, 836); d = ImageDraw.Draw(c)
 X = 595; CW = W - 80 - X
 y = 300; d.text((X, y), 'А як саме', font=P(70), fill=PINK); y += 92
 d.text((X, y), 'РОЗМІСТИТИ', font=M(38, 800), fill=DARK); y += 52; d.text((X, y), 'ЛАМПИ?', font=M(38, 800), fill=DARK); y += 80
