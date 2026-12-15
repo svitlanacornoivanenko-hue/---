@@ -65,13 +65,18 @@ def item(n, num, visual, title, caps, text, tip):
     y = rich(d, 80, y, text, M(31, 400), 920); tipbox(d, 80, y + 26, 920, tip)
     foot(d, n); c.save(f'{OUT}/{n:02d}.jpg', quality=95)
 
-# 01 — обкладинка «курсив»: текст на білому зверху, фото нігтів знизу (гострі кути)
-c = Image.new('RGB', (W, H), BG); d = ImageDraw.Draw(c)
+# 01 — обкладинка «курсив» на фото телефона на тримачі між лампами (текст угорі над телефоном)
+ph = ImageOps.exif_transpose(Image.open(f'{OUT}/src_oblozhka.jpg')).convert('RGB')
+k = W / ph.width; ph = ph.resize((W, round(ph.height * k)), Image.LANCZOS); oy = int((ph.height - H) * 0.35); c = ph.crop((0, oy, W, oy + H))
+g = Image.new('L', (1, H)); [g.putpixel((0, y), int(185 * max(0, 1 - y / 520) ** 0.9)) for y in range(H)]
+c = Image.composite(Image.new('RGB', (W, H), (22, 17, 15)), c, g.resize((W, H)))
+L = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
 def center(t, f, y, fill, sp=0): spaced(d, (W - spaced_w(d, t, f, sp)) / 2, y, t, f, fill, sp)
-center('Що я використовую', P(100), 95, PINK); center('ДЛЯ ЯКІСНОГО КАДРУ', M(52, 800), 235, DARK, 9)
-d.line(((W - 440) / 2, 322, (W + 440) / 2, 322), fill=LPINK, width=3); center('гортай і зберігай', M(32, 500), 342, GREY, 3)
-e = emoji('👉', 40); c.paste(e, (int((W + spaced_w(d, 'гортай і зберігай', M(32, 500), 3)) / 2 + 14), 340), e)
-c = card(c, Image.open(f'{R}/montage/urok_slaid/nigti_2.jpg').convert('RGB'), 80, 440, 920, 820, fy=0.1)
+center('Що я використовую', P(96), 60, LPINK); center('ДЛЯ ЯКІСНОГО КАДРУ', M(50, 800), 195, (255, 255, 255), 9)
+d.line(((W - 440) / 2, 278, (W + 440) / 2, 278), fill=(255, 255, 255, 200), width=2); center('гортай і зберігай', M(30, 500), 294, (255, 255, 255), 3)
+sh = L.split()[3].filter(ImageFilter.GaussianBlur(10)).point(lambda v: int(v * 0.7))
+c = Image.composite(Image.new('RGB', (W, H), (0, 0, 0)), c, sh); c.paste(L, (0, 0), L)
+e = emoji('👉', 38); c.paste(e, (int((W + spaced_w(d, 'гортай і зберігай', M(30, 500), 3)) / 2 + 14), 291), e)
 c.save(f'{OUT}/01.jpg', quality=95)
 
 def circle(c, cx, cy, r):
