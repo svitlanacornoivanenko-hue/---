@@ -114,10 +114,13 @@ item(4, '03', v4, 'Світло', 'БЕЗТІНЬОВА ЛАМПА + 2 TERTIAL',
 # 05 — заклик
 c = Image.new('RGB', (W, H), BG); d = ImageDraw.Draw(c)
 spaced(d, 80, 80, 'ДЛЯ ЯКІСНОГО КАДРУ', M(22, 600), GREY, 5)
-c = card(c, Image.open(f'{R}/montage/urok_slaid/nigti_1.jpg').convert('RGB'), 80, 150, 920, 560, fy=0.42); d = ImageDraw.Draw(c)
-y = 760; d.text((80, y), 'А як саме', font=P(84), fill=PINK); y += 106
-d.text((80, y), 'РОЗМІСТИТИ ЛАМПИ?', font=M(40, 800), fill=DARK); y += 78
-y = rich(d, 80, y, 'Розповідаю в своєму *безкоштовному уроці* — покажу схему, з якою кадр виходить яскравим і дорогим.', M(31, 400), 920)
+# фото нігтів цілим (вертикально) зліва, текст справа
+c = card(c, Image.open(f'{R}/montage/urok_slaid/nigti_1.jpg').convert('RGB'), 80, 150, 470, 836); d = ImageDraw.Draw(c)
+X = 595; CW = W - 80 - X
+y = 300; d.text((X, y), 'А як саме', font=P(70), fill=PINK); y += 92
+d.text((X, y), 'РОЗМІСТИТИ', font=M(38, 800), fill=DARK); y += 52; d.text((X, y), 'ЛАМПИ?', font=M(38, 800), fill=DARK); y += 80
+y = rich(d, X, y, 'Розповідаю в своєму *безкоштовному уроці* — покажу схему, з якою кадр виходить яскравим і дорогим.', M(29, 400), CW)
+y = 1010
 f = M(36, 700); t1 = 'Пиши «СВІТЛО» в Директ'; tw = d.textlength(t1, font=f); bw = tw + 150; bx = (W - bw) // 2; by = y + 40
 d.rounded_rectangle((bx, by, bx + bw, by + 96), radius=48, fill=PINK); d.text((bx + 50, by + 27), t1, font=f, fill=(255, 255, 255))
 e = emoji('💌', 44); c.paste(e, (int(bx + 62 + tw), by + 26), e)
