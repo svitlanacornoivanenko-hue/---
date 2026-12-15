@@ -92,20 +92,29 @@ lens1 = cutout(Image.open(src('3ab5051e'))); lens2 = Image.open(src('b8626cfb'))
 def v3(c):
     c = card(c, lens2, 90, 175, 430, 520)
     return place(circle(c, 790, 440, 210), lens1, 790, 440, 360, 420, rot=8)
-item(3, '02', v3, 'Макролінза', 'МАРТСВЕН',
+item(3, '02', v3, 'Макролінза', 'MARTSVEN/DARK',
      'Для мене це *універсальна лінза*: знімаю нею відео МК, текстури і роблю фото.',
      'макролінза фокусується лише зблизька — тримайте телефон на відстані кількох сантиметрів від нігтів.')
 # 04 — лампи
+def prodcard(c, im, x, y, w, h, label):
+    # біла картка з фото товару і підписом (як у відеоуроці)
+    sh = Image.new('L', (W, H), 0); ImageDraw.Draw(sh).rounded_rectangle((x, y + 14, x + w, y + h + 14), radius=40, fill=90)
+    c = Image.composite(Image.new('RGB', (W, H), (150, 110, 125)), c, sh.filter(ImageFilter.GaussianBlur(24))); d = ImageDraw.Draw(c)
+    d.rounded_rectangle((x, y, x + w, y + h), radius=40, fill=(255, 255, 255))
+    k = min((w - 70) / im.width, (h - 140) / im.height); t = im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS)
+    c.paste(t, (x + (w - t.width) // 2, y + 30 + (h - 140 - t.height) // 2)); d = ImageDraw.Draw(c)
+    f = M(32, 700); d.text((x + (w - d.textlength(label, font=f)) / 2, y + h - 82), label, font=f, fill=DARK); return c
 def v4(c):
-    # реальний кадр: безтіньова лампа зверху + 2 Терціал по боках
-    return card(c, Image.open(f'{R}/cover/src_lampy_strilky_ya.png').convert('RGB'), 80, 180, 920, 525, fy=0.62)
-item(4, '03', v4, 'Світло', 'БЕЗТІНЬОВА ЛАМПА + 2 ТЕРЦІАЛ',
+    d = ImageDraw.Draw(c); d.rounded_rectangle((60, 190, 1020, 715), radius=50, fill=SOFT)
+    c = prodcard(c, Image.open(src('26d4217d')).convert('RGB'), 100, 222, 420, 460, 'Безтіньова лампа')
+    return prodcard(c, Image.open(src('a649b3f6')).convert('RGB'), 560, 222, 420, 460, '2 лампи Tertial')
+item(4, '03', v4, 'Світло', 'БЕЗТІНЬОВА ЛАМПА + 2 TERTIAL',
      'Для *яскравої картинки* потрібно *2–3 джерела світла*.',
      'одна лампа дає тіні, а кілька джерел з різних боків роблять картинку рівною і яскравою.')
 # 05 — заклик
 c = Image.new('RGB', (W, H), BG); d = ImageDraw.Draw(c)
 spaced(d, 80, 80, 'ДЛЯ ЯКІСНОГО КАДРУ', M(22, 600), GREY, 5)
-c = card(c, ImageOps.exif_transpose(Image.open(src('029f41b4'))).convert('RGB'), 80, 150, 920, 560, fy=0.3); d = ImageDraw.Draw(c)
+c = card(c, Image.open(f'{R}/montage/urok_slaid/nigti_1.jpg').convert('RGB'), 80, 150, 920, 560, fy=0.42); d = ImageDraw.Draw(c)
 y = 760; d.text((80, y), 'А як саме', font=P(84), fill=PINK); y += 106
 d.text((80, y), 'РОЗМІСТИТИ ЛАМПИ?', font=M(40, 800), fill=DARK); y += 78
 y = rich(d, 80, y, 'Розповідаю в своєму *безкоштовному уроці* — покажу схему, з якою кадр виходить яскравим і дорогим.', M(31, 400), 920)
