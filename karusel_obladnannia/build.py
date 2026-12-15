@@ -41,7 +41,7 @@ def place(c, im, cx, cy, bw, bh, rot=0, shadow=0.3):
     x, y = int(cx - im.width / 2), int(cy - im.height / 2)
     sh = Image.new('L', (W, H), 0); sh.paste(im.split()[3], (x + 8, y + 22)); sh = sh.filter(ImageFilter.GaussianBlur(22)).point(lambda v: int(v * shadow))
     c = Image.composite(Image.new('RGB', (W, H), (130, 95, 110)), c, sh); c.paste(im, (x, y), im); return c
-def card(c, im, x, y, w, h, r=36, fy=0.5):
+def card(c, im, x, y, w, h, r=0, fy=0.5):
     s = max(w / im.width, h / im.height); im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
     ox, oy = (im.width - w) // 2, int((im.height - h) * fy); im = im.crop((ox, oy, ox + w, oy + h))
     m = Image.new('L', (w * 2, h * 2), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, w * 2 - 1, h * 2 - 1), radius=r * 2, fill=255); m = m.resize((w, h), Image.LANCZOS)
@@ -65,18 +65,13 @@ def item(n, num, visual, title, caps, text, tip):
     y = rich(d, 80, y, text, M(31, 400), 920); tipbox(d, 80, y + 26, 920, tip)
     foot(d, n); c.save(f'{OUT}/{n:02d}.jpg', quality=95)
 
-# 01 — обкладинка «курсив» на фото з лампами
-ph = ImageOps.exif_transpose(Image.open(src('aad2e2c2'))).convert('RGB')
-s = W / ph.width; ph = ph.resize((W, round(ph.height * s)), Image.LANCZOS); oy = int((ph.height - H) * 0.12); c = ph.crop((0, oy, W, oy + H))
-g = Image.new('L', (1, H)); [g.putpixel((0, y), int(190 * min(1, max(0, (y - 820) / 330)) ** 1.3)) for y in range(H)]
-c = Image.composite(Image.new('RGB', (W, H), (14, 15, 18)), c, g.resize((W, H)))
-L = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+# 01 — обкладинка «курсив»: текст на білому зверху, фото нігтів знизу (гострі кути)
+c = Image.new('RGB', (W, H), BG); d = ImageDraw.Draw(c)
 def center(t, f, y, fill, sp=0): spaced(d, (W - spaced_w(d, t, f, sp)) / 2, y, t, f, fill, sp)
-center('Що я використовую', P(96), 965, LPINK); center('ДЛЯ ЯКІСНОГО КАДРУ', M(52, 800), 1100, (255, 255, 255), 9)
-d.line(((W - 440) / 2, 1185, (W + 440) / 2, 1185), fill=(255, 255, 255, 200), width=2); center('гортай і зберігай', M(32, 500), 1200, (255, 255, 255), 3)
-sh = L.split()[3].filter(ImageFilter.GaussianBlur(10)).point(lambda v: int(v * 0.7))
-c = Image.composite(Image.new('RGB', (W, H), (0, 0, 0)), c, sh); c.paste(L, (0, 0), L)
-e = emoji('👉', 40); c.paste(e, (int((W + spaced_w(d, 'гортай і зберігай', M(32, 500), 3)) / 2 + 14), 1198), e)
+center('Що я використовую', P(100), 95, PINK); center('ДЛЯ ЯКІСНОГО КАДРУ', M(52, 800), 235, DARK, 9)
+d.line(((W - 440) / 2, 322, (W + 440) / 2, 322), fill=LPINK, width=3); center('гортай і зберігай', M(32, 500), 342, GREY, 3)
+e = emoji('👉', 40); c.paste(e, (int((W + spaced_w(d, 'гортай і зберігай', M(32, 500), 3)) / 2 + 14), 340), e)
+c = card(c, Image.open(f'{R}/montage/urok_slaid/nigti_2.jpg').convert('RGB'), 80, 440, 920, 820, fy=0.1)
 c.save(f'{OUT}/01.jpg', quality=95)
 
 def circle(c, cx, cy, r):
@@ -98,14 +93,14 @@ item(3, '02', v3, 'Макролінза', 'MARTSVEN/DARK',
 # 04 — лампи
 def prodcard(c, im, x, y, w, h, label):
     # біла картка з фото товару і підписом (як у відеоуроці)
-    sh = Image.new('L', (W, H), 0); ImageDraw.Draw(sh).rounded_rectangle((x, y + 14, x + w, y + h + 14), radius=40, fill=90)
+    sh = Image.new('L', (W, H), 0); ImageDraw.Draw(sh).rectangle((x, y + 14, x + w, y + h + 14), fill=90)
     c = Image.composite(Image.new('RGB', (W, H), (150, 110, 125)), c, sh.filter(ImageFilter.GaussianBlur(24))); d = ImageDraw.Draw(c)
-    d.rounded_rectangle((x, y, x + w, y + h), radius=40, fill=(255, 255, 255))
+    d.rectangle((x, y, x + w, y + h), fill=(255, 255, 255))
     k = min((w - 70) / im.width, (h - 140) / im.height); t = im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS)
     c.paste(t, (x + (w - t.width) // 2, y + 30 + (h - 140 - t.height) // 2)); d = ImageDraw.Draw(c)
     f = M(32, 700); d.text((x + (w - d.textlength(label, font=f)) / 2, y + h - 82), label, font=f, fill=DARK); return c
 def v4(c):
-    d = ImageDraw.Draw(c); d.rounded_rectangle((60, 190, 1020, 715), radius=50, fill=SOFT)
+    d = ImageDraw.Draw(c); d.rectangle((60, 190, 1020, 715), fill=SOFT)
     c = prodcard(c, Image.open(src('26d4217d')).convert('RGB'), 100, 222, 420, 460, 'Безтіньова лампа')
     return prodcard(c, Image.open(src('a649b3f6')).convert('RGB'), 560, 222, 420, 460, '2 лампи Tertial')
 item(4, '03', v4, 'Світло', 'БЕЗТІНЬОВА ЛАМПА + 2 TERTIAL',
