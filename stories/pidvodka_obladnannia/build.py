@@ -16,34 +16,35 @@ sv = lambda im, n: im.save(f'{D}/{n}.jpg', quality=94)
 # 1 — думки майстрів: дві «хмаринки думок» на фото з лампами
 F = lambda sz, wt: (lambda f: (f.set_variation_by_axes([wt]), f)[1])(ImageFont.truetype(f'{R}/styl/fonts/Montserrat%5Bwght%5D.ttf', sz))
 DARK, PINKD = (40, 30, 34), (226, 112, 165)
-def cloud(im, lines, cx, y, tail):
+def cloud(im, lines, cx, y, tail, bsz=40, rsz=36, lh=54, step=(22, -30)):
     """біла хмаринка думки; lines = [(bold, текст з *рожевим*)], tail = (x, y, напрям_x) — кружечки-слід угору"""
     d0 = ImageDraw.Draw(im); rows = []
     for bld, t in lines:
-        f = F(40 if bld else 36, 700 if bld else 450); toks = []; pk = False
+        f = F(bsz if bld else rsz, 700 if bld else 450); toks = []; pk = False
         for w in t.split():
             if w.startswith('*'): pk = True
             toks.append((w.replace('*', ''), pk))
             if w.rstrip(',.?!—:…').endswith('*'): pk = False
         rows.append((f, toks, sum(d0.textlength(w, font=f) for w, _ in toks) + d0.textlength(' ', font=f) * (len(toks) - 1)))
-    bw = max(r[2] for r in rows) + 90; lh = 54; bh = lh * len(rows) + 52; x0 = cx - bw / 2
+    bw = max(r[2] for r in rows) + 90; bh = lh * len(rows) + 52; x0 = cx - bw / 2
     ov = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
     sh = Image.new('L', im.size, 0); sd = ImageDraw.Draw(sh); sd.rounded_rectangle((x0, y + 10, x0 + bw, y + bh + 10), radius=bh / 2, fill=90)
     tx, ty, dx = tail
-    for i, r in enumerate((17, 11, 7)): sd.ellipse((tx + dx * i * 22 - r, ty - i * 30 - r + 8, tx + dx * i * 22 + r, ty - i * 30 + r + 8), fill=90)
+    for i, r in enumerate((17, 11, 7)): sd.ellipse((tx + dx * i * step[0] - r, ty + i * step[1] - r + 8, tx + dx * i * step[0] + r, ty + i * step[1] + r + 8), fill=90)
     im.alpha_composite(Image.merge('RGBA', (*[Image.new('L', im.size, 0)] * 3, sh.filter(ImageFilter.GaussianBlur(16)))))
     d.rounded_rectangle((x0, y, x0 + bw, y + bh), radius=bh / 2, fill=(255, 255, 255, 240))
-    for i, r in enumerate((17, 11, 7)): d.ellipse((tx + dx * i * 22 - r, ty - i * 30 - r, tx + dx * i * 22 + r, ty - i * 30 + r), fill=(255, 255, 255, 240))
+    for i, r in enumerate((17, 11, 7)): d.ellipse((tx + dx * i * step[0] - r, ty + i * step[1] - r, tx + dx * i * step[0] + r, ty + i * step[1] + r), fill=(255, 255, 255, 240))
     yy = y + 26
     for f, toks, tw in rows:
         x = cx - tw / 2
         for w, pk in toks: d.text((x, yy), w, font=f, fill=PINKD if pk else DARK); x += d.textlength(w + ' ', font=f)
         yy += lh
     im.alpha_composite(ov)
-im = text(fit(glob.glob(f'{U}/aad2e2c2-*')[0]), [(1, 'Думки *багатьох майстрів*', '💭')], 200, shade=110).convert('RGBA')
-cloud(im, [(1, 'От куплю собі *дорогий телефон*,'), (0, 'тоді буду знімати…')], 540, 1295, (300, 1282, -1))
-cloud(im, [(1, 'От куплю *професійне обладнання*,'), (0, 'софтбокс, круті лампи —'), (0, 'тоді й почну знімати')], 540, 1470, (905, 1462, 1))
-im = text(im.convert('RGB'), [(1, 'Хто теж так думає?', '🙋‍♀️')], 1728, shade=100); sv(im, 1)
+im = text(fit(f'{D}/src_dumky.jpg', fx=0.3), [(1, 'Думки *багатьох майстрів*', '💭')], 190, shade=90).convert('RGBA')
+cloud(im, [(1, 'От куплю собі'), (1, '*дорогий телефон*,'), (0, 'тоді буду знімати…')], 285, 315, (545, 440, 1), 35, 31, 47, (24, 22))
+cloud(im, [(1, 'От куплю'), (1, '*професійне обладнання*,'), (0, 'софтбокс, круті лампи —'), (0, 'тоді й почну знімати')], 285, 560, (548, 585, 1), 33, 30, 45, (22, -24))
+ov = f'{D}/_ov.png'; ovtext.render([(1, 'Хто теж так думає?', '🙋‍♀️')], 1705, ov, shade=100, bsz=50, rsz=44)
+im.alpha_composite(Image.open(ov), (70, 0)); os.remove(ov); sv(im.convert('RGB'), 1)  # зсув праворуч, щоб не торкатись пальців
 # 2 — колишня 3-тя
 #    нігті, текст угорі на шкірі
 sv(text(fit(f'{K}/src_nigti.jpg', fy=0.0), [(1, 'Насправді, щоб почати знімати,', None), (1, 'не потрібно витрачати *багато коштів*', None),
