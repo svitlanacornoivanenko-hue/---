@@ -1,6 +1,6 @@
 # Сторітел-підводка до каруселі «Що я використовую для якісного кадру» (оформлення сторіс №1)
 import sys, os, glob
-from PIL import Image, ImageOps, ImageDraw, ImageFilter
+from PIL import Image, ImageOps, ImageDraw, ImageFilter, ImageFont
 R = '/home/user/---'; sys.path.insert(0, f'{R}/stories/nalashtuvannia'); import ovtext
 U = '/root/.claude/uploads/84abb0c0-1836-508d-a6e5-85eb4ec488ae'; D = f'{R}/stories/pidvodka_obladnannia'; K = f'{R}/karusel_obladnannia'
 W, H = 1080, 1920
@@ -13,19 +13,46 @@ def text(im, lines, y, shade=110):
     ov = f'{D}/_ov.png'; ovtext.render(lines, y, ov, shade=shade, bsz=50, rsz=44)
     im = im.convert('RGBA'); im.alpha_composite(Image.open(ov)); os.remove(ov); return im.convert('RGB')
 sv = lambda im, n: im.save(f'{D}/{n}.jpg', quality=94)
-# 1 — телефон на тримачі, текст угорі над телефоном
-sv(text(fit(f'{K}/src_oblozhka.jpg', fy=0.3), [(1, 'От куплю собі *дорогий телефон*', None), (1, 'тоді буду знімати…', None)], 240), 1)
-# 2 — фото з лампами, текст унизу над столом
-sv(text(fit(glob.glob(f'{U}/aad2e2c2-*')[0]), [(1, 'От куплю *професійне обладнання*', None), (0, 'софтбокс, круті лампи —', None),
-    (0, 'тоді й почну знімати', None), (1, 'Хто теж так думає?', '🙋‍♀️')], 1420, shade=120), 2)
-# 3 — нігті, текст угорі на шкірі
+# 1 — думки майстрів: дві «хмаринки думок» на фото з лампами
+F = lambda sz, wt: (lambda f: (f.set_variation_by_axes([wt]), f)[1])(ImageFont.truetype(f'{R}/styl/fonts/Montserrat%5Bwght%5D.ttf', sz))
+DARK, PINKD = (40, 30, 34), (226, 112, 165)
+def cloud(im, lines, cx, y, tail):
+    """біла хмаринка думки; lines = [(bold, текст з *рожевим*)], tail = (x, y, напрям_x) — кружечки-слід угору"""
+    d0 = ImageDraw.Draw(im); rows = []
+    for bld, t in lines:
+        f = F(40 if bld else 36, 700 if bld else 450); toks = []; pk = False
+        for w in t.split():
+            if w.startswith('*'): pk = True
+            toks.append((w.replace('*', ''), pk))
+            if w.rstrip(',.?!—:…').endswith('*'): pk = False
+        rows.append((f, toks, sum(d0.textlength(w, font=f) for w, _ in toks) + d0.textlength(' ', font=f) * (len(toks) - 1)))
+    bw = max(r[2] for r in rows) + 90; lh = 54; bh = lh * len(rows) + 52; x0 = cx - bw / 2
+    ov = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
+    sh = Image.new('L', im.size, 0); sd = ImageDraw.Draw(sh); sd.rounded_rectangle((x0, y + 10, x0 + bw, y + bh + 10), radius=bh / 2, fill=90)
+    tx, ty, dx = tail
+    for i, r in enumerate((17, 11, 7)): sd.ellipse((tx + dx * i * 22 - r, ty - i * 30 - r + 8, tx + dx * i * 22 + r, ty - i * 30 + r + 8), fill=90)
+    im.alpha_composite(Image.merge('RGBA', (*[Image.new('L', im.size, 0)] * 3, sh.filter(ImageFilter.GaussianBlur(16)))))
+    d.rounded_rectangle((x0, y, x0 + bw, y + bh), radius=bh / 2, fill=(255, 255, 255, 240))
+    for i, r in enumerate((17, 11, 7)): d.ellipse((tx + dx * i * 22 - r, ty - i * 30 - r, tx + dx * i * 22 + r, ty - i * 30 + r), fill=(255, 255, 255, 240))
+    yy = y + 26
+    for f, toks, tw in rows:
+        x = cx - tw / 2
+        for w, pk in toks: d.text((x, yy), w, font=f, fill=PINKD if pk else DARK); x += d.textlength(w + ' ', font=f)
+        yy += lh
+    im.alpha_composite(ov)
+im = text(fit(glob.glob(f'{U}/aad2e2c2-*')[0]), [(1, 'Думки *багатьох майстрів*', '💭')], 200, shade=110).convert('RGBA')
+cloud(im, [(1, 'От куплю собі *дорогий телефон*,'), (0, 'тоді буду знімати…')], 540, 1295, (300, 1282, -1))
+cloud(im, [(1, 'От куплю *професійне обладнання*,'), (0, 'софтбокс, круті лампи —'), (0, 'тоді й почну знімати')], 540, 1470, (905, 1462, 1))
+im = text(im.convert('RGB'), [(1, 'Хто теж так думає?', '🙋‍♀️')], 1728, shade=100); sv(im, 1)
+# 2 — колишня 3-тя
+#    нігті, текст угорі на шкірі
 sv(text(fit(f'{K}/src_nigti.jpg', fy=0.0), [(1, 'Насправді, щоб почати знімати,', None), (1, 'не потрібно витрачати *багато коштів*', None),
-    (0, 'Адже все, що вам потрібно, *у вас уже є*', '🤍')], 165), 3)
-# 4 — обкладинка каруселі карткою на розмитих нігтях + заклик
+    (0, 'Адже все, що вам потрібно, *у вас уже є*', '🤍')], 165), 2)
+# 3 — обкладинка каруселі карткою на розмитих нігтях + заклик
 bg = fit(f'{K}/src_nigti.jpg', blur=22)
 bg = Image.composite(Image.new('RGB', (W, H), (255, 255, 255)), bg, Image.new('L', (W, H), 60))
 cv = Image.open(f'{K}/01.jpg').convert('RGB').resize((640, 800), Image.LANCZOS); x, y = (W - 640) // 2, 640
 sh = Image.new('L', (W, H), 0); ImageDraw.Draw(sh).rectangle((x, y + 18, x + 640, y + 818), fill=120)
 bg = Image.composite(Image.new('RGB', (W, H), (60, 40, 48)), bg, sh.filter(ImageFilter.GaussianBlur(30))); bg.paste(cv, (x, y))
-sv(text(bg, [(1, 'Що саме я використовую', None), (1, 'для зйомки — показала', None), (1, 'в своєму *дописі*', '👇')], 280, shade=120), 4)
+sv(text(bg, [(1, 'Що саме я використовую', None), (1, 'для зйомки — показала', None), (1, 'в своєму *дописі*', '👇')], 280, shade=120), 3)
 print('ok')
