@@ -9,8 +9,8 @@ def fit(path, fx=0.5, fy=0.5, blur=0):
     r = max(W / im.width, H / im.height); im = im.resize((round(im.width * r), round(im.height * r)), Image.LANCZOS)
     x = int((im.width - W) * fx); y = int((im.height - H) * fy); im = im.crop((x, y, x + W, y + H))
     return im.filter(ImageFilter.GaussianBlur(blur)) if blur else im
-def text(im, lines, y, shade=110):
-    ov = f'{D}/_ov.png'; ovtext.render(lines, y, ov, shade=shade, bsz=50, rsz=44)
+def text(im, lines, y, shade=110, bsz=50, rsz=44):
+    ov = f'{D}/_ov.png'; ovtext.render(lines, y, ov, shade=shade, bsz=bsz, rsz=rsz)
     im = im.convert('RGBA'); im.alpha_composite(Image.open(ov)); os.remove(ov); return im.convert('RGB')
 sv = lambda im, n: im.save(f'{D}/{n}.jpg', quality=94)
 # 1 — думки майстрів: дві «хмаринки думок» на фото з лампами
@@ -48,7 +48,7 @@ im.alpha_composite(Image.open(ov), (110, 0)); os.remove(ov); sv(im.convert('RGB'
 # 2 — колишня 3-тя
 #    нігті, текст угорі на шкірі
 im = text(fit(f'{D}/src_kamera.jpg'), [(1, 'Насправді, щоб почати знімати,', None), (1, 'не потрібно витрачати *багато коштів*', None),
-    (0, 'Адже все, що вам потрібно, *у вас уже є*', '🤍')], 165)
+    (0, 'Адже все, що вам потрібно, *у вас уже є*', '🤍')], 1585, bsz=43, rsz=38)
 sv(im, 2)
 # 3 — обкладинка каруселі карткою на розмитих нігтях + заклик
 bg = fit(f'{K}/src_nigti.jpg', blur=22)
