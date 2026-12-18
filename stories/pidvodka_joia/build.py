@@ -4,8 +4,18 @@ from PIL import Image, ImageOps
 R = '/home/user/---'; sys.path.insert(0, f'{R}/stories/nalashtuvannia'); import ovtext
 D = f'{R}/stories/pidvodka_joia'; W, H = 1080, 1920
 VID = '/root/.claude/uploads/84abb0c0-1836-508d-a6e5-85eb4ec488ae/a6ebf37b-IMG_3930.mov'
+from PIL import ImageDraw, ImageFilter
+# фото з фронталки дзеркальне — розвертаємо лише напис JOIA VEGAN на наліпці: (центр x, y, півширина, піввисота, нахил °)
+LOGO = {'src_1.jpg': (665, 1950, 135, 60, 0), 'src_3.jpg': (655, 1588, 140, 62, 25)}
+def fix_logo(im, L):
+    if not L: return im
+    cx, cy, hw, hh, a = L; r = int(max(hw, hh) * 1.6); box = (cx - r, cy - r, cx + r, cy + r)
+    c = im.crop(box); f = c.rotate(-a, Image.BICUBIC).transpose(Image.FLIP_LEFT_RIGHT).rotate(a, Image.BICUBIC)
+    m = Image.new('L', c.size, 0); ImageDraw.Draw(m).rectangle((r - hw, r - hh, r + hw, r + hh), fill=255)
+    m = m.rotate(a, Image.BICUBIC).filter(ImageFilter.GaussianBlur(6))
+    im.paste(Image.composite(f, c, m), box[:2]); return im
 def fit(p, fy=0.5):
-    im = ImageOps.mirror(ImageOps.exif_transpose(Image.open(p)).convert('RGB'))  # фото з фронталки дзеркальне — розвертаємо, щоб читалось JOIA
+    im = fix_logo(ImageOps.exif_transpose(Image.open(p)).convert('RGB'), LOGO.get(os.path.basename(p)))
     r = max(W / im.width, H / im.height)
     im = im.resize((round(im.width * r), round(im.height * r)), Image.LANCZOS); x = (im.width - W) // 2; y = int((im.height - H) * fy)
     return im.crop((x, y, x + W, y + H))
