@@ -51,7 +51,7 @@ def add(fn, a, b):
 for j, (a, b, lines) in enumerate(BIG):
     fn = f'{tmp}/b{j}.png'; render(lines, 215, fn, shade=60); add(fn, a, b)
 # Великий «ЗВУК» над головою на заклику (8,65 с — кінець)
-fn = f'{tmp}/word.png'; render([('«ЗВУК»', 112, 900, None, 5)], 290, fn, shade=50, center=True, dx=-70); add(fn, 8.65, END)
+fn = f'{tmp}/word.png'; render([('«ЗВУК»', 112, 900, None, 5)], 290, fn, shade=50, center=True, dx=-70); add(fn, 8.95, END)  # після того, як зникає скрін каналу (8,9 с)
 for j, (a, b, lines) in enumerate(SUBS):
     fn = f'{tmp}/s{j}.png'; render([(t, 46, 700, None, 0) for t in lines], 1010 if len(lines) > 1 else 1040, fn, shade=110, center=True); add(fn, a, b)
 fl.append(f'[{prev}]format=yuv420p[vo]'); fl.append('[0:a]loudnorm=I=-14:TP=-1.5:LRA=11[ao]')
