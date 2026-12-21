@@ -12,10 +12,8 @@ def M(sz, wt):
 def emoji(ch, h):
     e = Image.new('RGBA', (160, 160), (0, 0, 0, 0)); ImageDraw.Draw(e).text((10, 10), ch, font=EM, embedded_color=True); e = e.crop(e.getbbox())
     return e.resize((int(e.width * h / e.height), h), Image.LANCZOS)
-def bg():
-    c = Image.new('RGB', (W, H), BG); m = Image.new('L', (W, H), 0); d = ImageDraw.Draw(m)
-    d.ellipse((560, -260, 1400, 620), fill=150); d.ellipse((-420, 1350, 460, 2200), fill=120)
-    c.paste(Image.new('RGB', (W, H), GLOW), (0, 0), m.filter(ImageFilter.GaussianBlur(120))); return c
+def bg():  # білий фон
+    return Image.new('RGB', (W, H), (255, 255, 255))
 def plate(c, y0, y1, x0=150, x1=930, a=215):  # світла плашка під текстом
     m = Image.new('L', c.size, 0); ImageDraw.Draw(m).rounded_rectangle((x0, y0, x1, y1), radius=46, fill=a)
     c.paste((253, 244, 248), (0, 0), m.filter(ImageFilter.GaussianBlur(3)))
