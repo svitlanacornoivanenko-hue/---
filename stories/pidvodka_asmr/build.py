@@ -1,0 +1,70 @@
+# Сторітел-підводка до рілса-креативу «ЗВУК» (3 сторіс, світлий фон як у каналі зі звуками)
+#  1 — питання підписниці з Директу «де ти береш ці звуки?»
+#  2 — колаж моїх рілсів зі звуками і переглядами
+#  3 — обкладинка рілса + заклик дивитись рілс
+import os
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+H0 = os.path.dirname(os.path.abspath(__file__)); R = '/home/user/---'; W, H = 1080, 1920
+BG, GLOW, DARK, PINK = (252, 240, 245), (244, 214, 228), (48, 34, 40), (226, 112, 165)
+EM = ImageFont.truetype('/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf', 109)
+def M(sz, wt):
+    f = ImageFont.truetype(f'{R}/styl/fonts/Montserrat%5Bwght%5D.ttf', sz); f.set_variation_by_axes([wt]); return f
+def emoji(ch, h):
+    e = Image.new('RGBA', (160, 160), (0, 0, 0, 0)); ImageDraw.Draw(e).text((10, 10), ch, font=EM, embedded_color=True); e = e.crop(e.getbbox())
+    return e.resize((int(e.width * h / e.height), h), Image.LANCZOS)
+def bg():
+    c = Image.new('RGB', (W, H), BG); m = Image.new('L', (W, H), 0); d = ImageDraw.Draw(m)
+    d.ellipse((560, -260, 1400, 620), fill=150); d.ellipse((-420, 1350, 460, 2200), fill=120)
+    c.paste(Image.new('RGB', (W, H), GLOW), (0, 0), m.filter(ImageFilter.GaussianBlur(120))); return c
+def text(c, lines, y):
+    """lines: (bold?, 'текст з *рожевим*', емодзі|None) — по центру"""
+    d = ImageDraw.Draw(c)
+    for bold, t, emo in lines:
+        sz = 58 if bold else 44; f = M(sz, 800 if bold else 500)
+        words = t.split(); tw = d.textlength(t.replace('*', ''), font=f); e = emoji(emo, int(sz * 1.05)) if emo else None
+        if e: tw += e.width + 14
+        x = (W - tw) / 2; pk = False
+        for w in words:
+            if w.startswith('*'): pk = True
+            ww = w.replace('*', ''); d.text((x, y), ww, font=f, fill=PINK if pk else DARK); x += d.textlength(ww + ' ', font=f)
+            if w.rstrip(',.?!…»:—').endswith('*'): pk = False
+        if e: c.paste(e, (int(x + 2), int(y + sz * 0.08)), e)
+        y += int(sz * (1.32 if bold else 1.38))
+    return y
+def card(c, im, x, y, w, rad=0, sh=26):
+    im = im.convert('RGB'); h = round(im.height * w / im.width); im = im.resize((w, h), Image.LANCZOS)
+    s = Image.new('L', (W, H), 0); ImageDraw.Draw(s).rounded_rectangle((x, y + 10, x + w, y + h + 10), radius=rad + 10, fill=90)
+    c.paste(Image.new('RGB', (W, H), (190, 150, 168)), (0, 0), s.filter(ImageFilter.GaussianBlur(sh)))
+    if rad:
+        m = Image.new('L', (w, h), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, w - 1, h - 1), radius=rad, fill=255); c.paste(im, (x, y), m)
+    else: c.paste(im, (x, y))
+    return y + h
+def trim(p, k=7):  # прибрати світлі краї скріна
+    im = Image.open(p); return im.crop((k, k, im.width - k, im.height - k))
+# 1 — питання з Директу
+c = bg()
+text(c, [(1, 'Мені *постійно* пишуть', None), (1, 'у Директ', '💌')], 420)
+dm = Image.open(f'{H0}/src_dm.jpg').crop((20, 0, 1030, 205))  # лише бульбашка повідомлення
+y = card(c, dm, 40, 680, 1000, rad=0)
+y = text(c, [(0, 'Найчастіше питання —', None), (0, 'де я беру *звуки* для своїх відео?', '🎧')], y + 110)
+text(c, [(1, 'Розповідаю', '👇')], y + 90)
+c.save(f'{H0}/1.jpg', quality=95)
+# 2 — колаж рілсів
+c = bg()
+text(c, [(1, 'Звук — це *половина*', None), (1, '*успіху* відео', '🎧')], 230)
+R5 = [trim(f'{H0}/src_r{i}.jpg') for i in range(1, 6)]
+cw, gap = 312, 22; ch = round(cw * 4 / 3)
+def fit(im):  # обрізати до 3:4, без зміни пропорцій
+    r = max(cw / im.width, ch / im.height); im = im.resize((round(im.width * r), round(im.height * r)), Image.LANCZOS)
+    x = (im.width - cw) // 2; y = (im.height - ch) // 2; return im.crop((x, y, x + cw, y + ch))
+y0 = 520; xs3 = [(W - 3 * cw - 2 * gap) // 2 + i * (cw + gap) for i in range(3)]; xs2 = [(W - 2 * cw - gap) // 2 + i * (cw + gap) for i in range(2)]
+for i, im in enumerate(R5):
+    x, y = (xs3[i], y0) if i < 3 else (xs2[i - 3], y0 + ch + gap); card(c, fit(im), x, y, cw, sh=18)
+text(c, [(0, 'Саме з правильними звуками', None), (0, 'мої рілси набирають', None), (0, 'до *240 тис.* переглядів', '🔥')], y0 + 2 * ch + gap + 90)
+c.save(f'{H0}/2.jpg', quality=95)
+# 3 — заклик на рілс
+c = bg()
+text(c, [(1, 'Я зібрала *найпопулярніші*', None), (1, '*звуки* в одному місці', '🎁')], 220)
+y = card(c, Image.open(f'{R}/cover/oblozhka_asmr_zvuky.jpg'), (W - 560) // 2, 460, 560, rad=0)
+text(c, [(0, 'Як забрати їх *безкоштовно* —', None), (1, 'дивись рілс', '👇')], y + 70)
+c.save(f'{H0}/3.jpg', quality=95); print('ok')
