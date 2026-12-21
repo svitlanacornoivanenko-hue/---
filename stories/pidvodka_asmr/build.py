@@ -39,15 +39,27 @@ def card(c, im, x, y, w, rad=0, sh=26):
         m = Image.new('L', (w, h), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, w - 1, h - 1), radius=rad, fill=255); c.paste(im, (x, y), m)
     else: c.paste(im, (x, y))
     return y + h
+def bubble(lines, w=1010):  # повідомлення в стилі скріна з Директу (сірий фон, світла бульбашка)
+    f = ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Regular.otf', 44); lh = 56
+    h = 30 + 2 * 26 + lh * len(lines) + 20; im = Image.new('RGB', (w, h), (238, 238, 240)); d = ImageDraw.Draw(im)
+    tw = max(d.textlength(t, font=f) for t in lines); bx1 = 30 + 34 * 2 + tw
+    sh = Image.new('L', im.size, 0); ImageDraw.Draw(sh).rounded_rectangle((30, 34, bx1, h - 18), radius=50, fill=60)
+    im.paste((205, 205, 210), (0, 0), sh.filter(ImageFilter.GaussianBlur(10)))
+    d.rounded_rectangle((30, 30, bx1, h - 22), radius=50, fill=(244, 244, 247))
+    for i, t in enumerate(lines): d.text((30 + 34, 30 + 24 + i * lh), t, font=f, fill=(13, 16, 21))
+    return im
 def trim(p, k=7):  # прибрати світлі краї скріна
     im = Image.open(p); return im.crop((k, k, im.width - k, im.height - k))
 # 1 — питання з Директу
 c = bg()
-text(c, [(1, 'Мені *постійно* пишуть', None), (1, 'у Директ', '💌')], 420)
-dm = Image.open(f'{H0}/src_dm.jpg').crop((20, 0, 1030, 205))  # лише бульбашка повідомлення
-y = card(c, dm, 40, 680, 1000, rad=0)
-y = text(c, [(0, 'Найчастіше питання —', None), (0, 'де я беру *звуки* для своїх відео?', '🎧')], y + 110)
-text(c, [(1, 'Розповідаю', '👇')], y + 90)
+text(c, [(1, 'Мені *постійно* пишуть', None), (1, 'у Директ', '💌')], 300)
+dm = Image.open(f'{H0}/src_dm.jpg').crop((20, 0, 1030, 205))  # справжнє повідомлення — лише бульбашка
+MSG = [dm, bubble(['Світлано, а як називається звук', 'пилки у вашому відео?']),
+       bubble(['Де ти знаходиш такі звуки?', 'Дуже атмосферно виходить']),]
+y = 560
+for m in MSG: y = card(c, m, 40, y, 1000, sh=16) + 36
+y = text(c, [(0, 'Найчастіше питання —', None), (0, 'де я беру *звуки* для своїх відео?', '🎧')], y + 70)
+text(c, [(1, 'Розповідаю', '👇')], y + 70)
 c.save(f'{H0}/1.jpg', quality=95)
 # 2 — колаж рілсів
 c = bg()
@@ -60,7 +72,7 @@ def fit(im):  # обрізати до 3:4, без зміни пропорцій
 y0 = 520; xs3 = [(W - 3 * cw - 2 * gap) // 2 + i * (cw + gap) for i in range(3)]; xs2 = [(W - 2 * cw - gap) // 2 + i * (cw + gap) for i in range(2)]
 for i, im in enumerate(R5):
     x, y = (xs3[i], y0) if i < 3 else (xs2[i - 3], y0 + ch + gap); card(c, fit(im), x, y, cw, sh=18)
-text(c, [(0, 'Саме з правильними звуками', None), (0, 'мої рілси набирають', None), (0, 'до *240 тис.* переглядів', '🔥')], y0 + 2 * ch + gap + 90)
+text(c, [(0, 'З правильним звуком', None), (0, 'рілси набирають', None), (0, '*великі охоплення*', '🔥')], y0 + 2 * ch + gap + 90)
 c.save(f'{H0}/2.jpg', quality=95)
 # 3 — заклик на рілс
 c = bg()
