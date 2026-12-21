@@ -15,13 +15,13 @@ def M(sz, wt):
 def emoji(ch, h):
     e = Image.new('RGBA', (160, 160), (0, 0, 0, 0)); ImageDraw.Draw(e).text((10, 10), ch, font=EM, embedded_color=True); e = e.crop(e.getbbox())
     return e.resize((int(e.width * h / e.height), h), Image.LANCZOS)
-def render(lines, y, fn, shade=70, center=False):
+def render(lines, y, fn, shade=70, center=False, dx=0):
     """lines: (текст з *рожевим*, розмір, вага, емодзі|None, обведення) — усе від лівого краю X0"""
     L = Image.new('RGBA', (W, HH), (0, 0, 0, 0)); d = ImageDraw.Draw(L); yy = y; right = X0
     for t, sz, wt, emo, stroke in lines:
         f = M(sz, wt); pk = False
         tw = d.textlength(t.replace('*', ''), font=f) + (int(sz) + 12 if emo else 0)
-        x = (W - tw) / 2 if center else X0; left = x if 'left' not in locals() else min(left, x)
+        x = (W - tw) / 2 + dx if center else X0; left = x if 'left' not in locals() else min(left, x)
         for w in t.split():
             if w.startswith('*'): pk = True
             ww = w.replace('*', '')
@@ -50,6 +50,8 @@ def add(fn, a, b):
     ins.extend(['-i', fn]); k += 1; fl.append(f"[{prev}][{k}:v]overlay=0:0:enable='between(t,{a},{b})'[o{k}]"); prev = f'o{k}'
 for j, (a, b, lines) in enumerate(BIG):
     fn = f'{tmp}/b{j}.png'; render(lines, 215, fn, shade=60); add(fn, a, b)
+# Великий «ЗВУК» над головою на заклику (8,65 с — кінець)
+fn = f'{tmp}/word.png'; render([('«ЗВУК»', 112, 900, None, 5)], 290, fn, shade=50, center=True, dx=-70); add(fn, 8.65, END)
 for j, (a, b, lines) in enumerate(SUBS):
     fn = f'{tmp}/s{j}.png'; render([(t, 46, 700, None, 0) for t in lines], 1010 if len(lines) > 1 else 1040, fn, shade=110, center=True); add(fn, a, b)
 fl.append(f'[{prev}]format=yuv420p[vo]'); fl.append('[0:a]loudnorm=I=-14:TP=-1.5:LRA=11[ao]')
