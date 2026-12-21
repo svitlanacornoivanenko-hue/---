@@ -75,10 +75,10 @@ dm = Image.open(f'{H0}/src_dm.jpg').crop((20, 0, 1030, 205))  # справжнє
 b2 = bubble(['Світлано, а як називається', 'звук пилки у вашому відео?'], w=720)
 b3 = bubble(['Де ти знаходиш такі звуки?', 'Дуже атмосферно виходить'], w=700)
 for im, cx, cy, w, ang in [(dm, 790, 345, 520, -4), (b2, 855, 520, 410, 3), (b3, 878, 690, 380, -2)]: tilt(c, im, cx, cy, w, ang)  # усі вгорі праворуч, нерівно
-plate(c, 80, 270, 170, 910); text(c, [(1, 'Мені *постійно* пишуть', None), (1, 'у Директ', '💌')], 105)
+text(c, [(1, 'Мені *постійно* пишуть', None), (1, 'у Директ', '💌')], 105)
 L = Image.new('RGBA', c.size, (0, 0, 0, 0)); text(L, [(1, 'Розповідаю', '👉')], 900); L = L.crop(L.getbbox())
 L = L.resize((int(L.width * 0.82), int(L.height * 0.82)), Image.LANCZOS); x = 60; y = 1770
-plate(c, y - 22, y + L.height + 22, x - 34, x + L.width + 34); c.alpha_composite(L, (x, y))
+c.alpha_composite(L, (x, y))
 L = L.crop((0, 890, W, 990)); L = L.transform(L.size, Image.AFFINE, (1, 0, -(842 - W / 2), 0, 1, 0)); c.alpha_composite(L, (0, 890))
 c = c.convert('RGB')
 c.save(f'{H0}/1.jpg', quality=95)
