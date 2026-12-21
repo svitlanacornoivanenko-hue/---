@@ -6,7 +6,7 @@
 import os, subprocess
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 H = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(H, '..', '..')
-SRC = '/root/.claude/uploads/84abb0c0-1836-508d-a6e5-85eb4ec488ae/04d3e3b0-copy_C7761741-1B60-4EB9-97D3-C34ACC1C28A6.mov'
+SRC = '/root/.claude/uploads/84abb0c0-1836-508d-a6e5-85eb4ec488ae/8ce0923f-copy_C52E81A1-ED80-480E-9562-AC44DCAA4A45.mov'
 OUT = os.path.join(H, 'kreatyv_zvuk.mp4'); END = 11.45; W, HH = 1080, 1920; X0 = 40
 PINK, WH, PINKD = (246, 168, 202, 255), (255, 255, 255, 255), (226, 112, 165, 255)
 EM = ImageFont.truetype('/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf', 109)
@@ -42,25 +42,8 @@ SUBS = [(0.0, 1.0, ['Звук *пилки*,']), (1.0, 1.95, ['звук *фрез
         (3.1, 5.9, ['Давно шукаєш ці звуки', 'для своїх *манікюрних відео*?']), (5.9, 8.65, ['Я зібрала *найпопулярніші*', '*звуки* в одному місці']),
         (8.65, 10.1, ['Пиши слово *«ЗВУК»* в Директ']), (10.1, END, ['і забирай *безкоштовно*'])]
 tmp = os.path.join(H, '_tmp'); os.makedirs(tmp, exist_ok=True); ins, fl, prev, k = [], [], 'v0', 0
-# Зменшення відео-вставок (вони «вшиті» у вихідне відео): закриваємо їх чистим фоном з кадру 4,2 с
-# і кладемо поверх ту саму вставку, зменшену до SC, притиснуту до правого верхнього кута.
-SC = 0.72
-INS = [(23, 43, 644, 254, 979, 701), (48, 71, 645, 254, 967, 684), (80, 103, 651, 246, 981, 694)]
-# фон під кожну вставку — з найближчого кадру без вставки (до і після), щоб волосся не «стрибало»
-PLATES = [(22, 23, 33, 0), (44, 34, 43, 0), (47, 48, 59, 1), (72, 60, 71, 1), (79, 80, 91, 2), (104, 92, 103, 2)]
-fl.append('[0:v]split=' + str(len(INS) + 1) + '[vb]' + ''.join(f'[vs{i}]' for i in range(len(INS)))); cur = 'vb'
-for j, (fr, a, b, i) in enumerate(PLATES):
-    _, _, x0, y0, x1, y1 = INS[i]; x0, y0 = x0 - 10, y0 - 10; x1, y1 = x1 + 10, y1 + 10
-    pf = f'{tmp}/plate{j}.png'
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', SRC, '-vf', f'select=eq(n\\,{fr}),crop={x1-x0}:{y1-y0}:{x0}:{y0}', '-frames:v', '1', pf], check=True)
-    im = Image.open(pf).convert('RGBA'); m = Image.new('L', im.size, 0)
-    ImageDraw.Draw(m).rectangle((5, 5, im.width - 6, im.height - 6), fill=255); im.putalpha(m.filter(ImageFilter.GaussianBlur(2))); im.save(pf)
-    ins.extend(['-i', pf]); k += 1
-    fl.append(f"[{cur}][{k}:v]overlay={x0}:{y0}:enable='between(n,{a},{b})'[vp{j}]"); cur = f'vp{j}'
-for i, (a, b, x0, y0, x1, y1) in enumerate(INS):
-    w, h = x1 - x0 + 1, y1 - y0 + 1; sw, sh = int(w * SC) // 2 * 2, int(h * SC) // 2 * 2
-    fl.append(f'[vs{i}]crop={w}:{h}:{x0}:{y0},scale={sw}:{sh}[sm{i}]')
-    fl.append(f"[{cur}][sm{i}]overlay={x1 + 1 - sw}:{y0}:enable='between(n,{a},{b})'[vi{i}]"); cur = f'vi{i}'
+# Відео-вставки Світлана зменшила сама у вихідному відео — накладаємо лише текст
+cur = '0:v'
 fl.append(f'[{cur}]null[v0]')
 def add(fn, a, b):
     global prev, k
