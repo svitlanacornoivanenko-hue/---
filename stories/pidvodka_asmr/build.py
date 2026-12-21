@@ -69,28 +69,20 @@ def tilt(c, im, cx, cy, w, ang):
     L = Image.new('RGBA', (w + 2 * p, h + 2 * p), (0, 0, 0, 0)); sh = Image.new('L', L.size, 0)
     ImageDraw.Draw(sh).rectangle((p, p + 12, p + w, p + h + 12), fill=120); L.paste((60, 40, 50, 255), (0, 0), sh.filter(ImageFilter.GaussianBlur(16)))
     L.paste(im, (p, p)); L = L.rotate(ang, Image.BICUBIC, expand=True); c.alpha_composite(L, (int(cx - L.width / 2), int(cy - L.height / 2)))
-src = ImageOps.exif_transpose(Image.open(f'{H0}/src_foto_studio.jpg')).convert('RGB')  # фото в рожевому светрі в студії (раніше — кафе, куб, дзеркало)
-c = ImageOps.fit(src, (W, H), Image.LANCZOS, centering=(0.5, 0.5)).convert('RGBA')
+# фон — розмите фото зйомки (телефон у тримачі + лампи); повідомлення праворуч, нерівно, з нахилом
+c = ImageOps.fit(ImageOps.exif_transpose(Image.open(f'{H0}/src_foto_zyomka.jpg')).convert('RGB'), (W, H), Image.LANCZOS).filter(ImageFilter.GaussianBlur(38))
+c = Image.blend(c, Image.new('RGB', (W, H), (40, 30, 34)), 0.22).convert('RGBA')
 dm = Image.open(f'{H0}/src_dm.jpg').crop((20, 0, 1030, 205))  # справжнє повідомлення — лише бульбашка
 b2 = bubble(['Світлано, а як називається', 'звук пилки у вашому відео?'], w=720)
 b3 = bubble(['Де ти знаходиш такі звуки?', 'Дуже атмосферно виходить'], w=700)
-for im, cx, cy, w, ang in [(dm, 838, 235, 450, -4), (b2, 872, 405, 400, 3), (b3, 888, 568, 365, -2)]: tilt(c, im, cx, cy, w, ang)  # усі вгорі праворуч, нерівно
-def block(c, lines, x, y, maxw):  # текстовий блок у вільній колонці (ліворуч від голови)
-    L = Image.new('RGBA', c.size, (0, 0, 0, 0)); text(L, lines, 200, pink=(212, 62, 138)); L = L.crop(L.getbbox())
-    if L.width > maxw: L = L.resize((maxw, round(L.height * maxw / L.width)), Image.LANCZOS)
-    c.alpha_composite(L, (x, y))
-block(c, [(1, 'Мені *постійно*', None), (1, 'пишуть', None), (1, 'у Директ', '💌')], 722, 668, 350)  # праворуч під повідомленнями, на світлій стіні
-L = Image.new('RGBA', c.size, (0, 0, 0, 0)); text(L, [(1, 'Розповідаю', '👉')], 900); L = L.crop(L.getbbox())
-L = L.resize((int(L.width * 0.72), int(L.height * 0.72)), Image.LANCZOS); x = 722 + (350 - L.width) // 2; y = 905
-c.alpha_composite(L, (x, y))
-L = L.crop((0, 890, W, 990)); L = L.transform(L.size, Image.AFFINE, (1, 0, -(842 - W / 2), 0, 1, 0)); c.alpha_composite(L, (0, 890))
+y = text(c, [(1, 'Мені *постійно* пишуть', None), (1, 'у Директ', '💌')], 300, glow=True)
+for im, cx, cy, w, ang in [(dm, 600, 640, 820, -3), (b2, 650, 880, 640, 3), (b3, 590, 1100, 640, -2)]: tilt(c, im, cx, cy, w, ang)
+text(c, [(1, 'Розповідаю', '👉')], 1300, glow=True)
 c = c.convert('RGB')
 c.save(f'{H0}/1.jpg', quality=95)
-# 2 — колаж рілсів на розмитому фото зйомки (телефон у тримачі + лампи)
-c = ImageOps.fit(ImageOps.exif_transpose(Image.open(f'{H0}/src_foto_zyomka.jpg')).convert('RGB'), (W, H), Image.LANCZOS).filter(ImageFilter.GaussianBlur(38))
-c = Image.blend(c, Image.new('RGB', (W, H), (40, 30, 34)), 0.22).convert('RGBA')
-text(c, [(1, 'Звук — це *половина*', None), (1, '*успіху* відео', '🎧')], 230, glow=True)
-c = c.convert('RGB')
+# 2 — колаж рілсів
+c = bg()
+text(c, [(1, 'Звук — це *половина*', None), (1, '*успіху* відео', '🎧')], 230)
 R5 = [trim(f'{H0}/src_r{i}.jpg') for i in range(1, 6)]
 cw, gap = 312, 22; ch = round(cw * 4 / 3)
 def fit(im):  # обрізати до 3:4, без зміни пропорцій
@@ -99,7 +91,7 @@ def fit(im):  # обрізати до 3:4, без зміни пропорцій
 y0 = 520; xs3 = [(W - 3 * cw - 2 * gap) // 2 + i * (cw + gap) for i in range(3)]; xs2 = [(W - 2 * cw - gap) // 2 + i * (cw + gap) for i in range(2)]
 for i, im in enumerate(R5):
     x, y = (xs3[i], y0) if i < 3 else (xs2[i - 3], y0 + ch + gap); card(c, fit(im), x, y, cw, sh=18)
-c = c.convert('RGBA'); text(c, [(0, 'З правильним звуком', None), (0, 'рілси набирають', None), (0, '*великі охоплення*', '🔥')], y0 + 2 * ch + gap + 90, glow=True); c = c.convert('RGB')
+text(c, [(0, 'З правильним звуком', None), (0, 'рілси набирають', None), (0, '*великі охоплення*', '🔥')], y0 + 2 * ch + gap + 90)
 c.save(f'{H0}/2.jpg', quality=95)
 # 3 — заклик на рілс: розмитий фон з обкладинки, увесь текст над фото (стрілка 👇 показує на рілс)
 cov = Image.open(f'{R}/cover/oblozhka_asmr_zvuky.jpg').convert('RGB')
