@@ -3,7 +3,7 @@
 #  2 — колаж моїх рілсів зі звуками і переглядами
 #  3 — обкладинка рілса + заклик дивитись рілс
 import os
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
 H0 = os.path.dirname(os.path.abspath(__file__)); R = '/home/user/---'; W, H = 1080, 1920
 BG, GLOW, DARK, PINK = (252, 240, 245), (244, 214, 228), (48, 34, 40), (226, 112, 165)
 EM = ImageFont.truetype('/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf', 109)
@@ -16,8 +16,13 @@ def bg():
     c = Image.new('RGB', (W, H), BG); m = Image.new('L', (W, H), 0); d = ImageDraw.Draw(m)
     d.ellipse((560, -260, 1400, 620), fill=150); d.ellipse((-420, 1350, 460, 2200), fill=120)
     c.paste(Image.new('RGB', (W, H), GLOW), (0, 0), m.filter(ImageFilter.GaussianBlur(120))); return c
-def text(c, lines, y):
+def text(c, lines, y, col=None, pink=None, glow=False):
     """lines: (bold?, 'текст з *рожевим*', емодзі|None) — по центру"""
+    col = col or DARK; pink = pink or PINK
+    if glow:  # біла версія (стиль сторіс №1) — з м'якою тінню під текстом
+        L = Image.new('RGBA', c.size, (0, 0, 0, 0)); y2 = text(L, lines, y, (255, 255, 255, 255), (246, 168, 202, 255))
+        sh = Image.new('RGBA', c.size, (20, 14, 16, 255)); sh.putalpha(L.split()[3].filter(ImageFilter.GaussianBlur(12)).point(lambda v: int(v * 0.6)))
+        c.paste(sh, (0, 0), sh); c.paste(L, (0, 0), L); return y2
     d = ImageDraw.Draw(c)
     for bold, t, emo in lines:
         sz = 58 if bold else 44; f = M(sz, 800 if bold else 500)
@@ -26,9 +31,9 @@ def text(c, lines, y):
         x = (W - tw) / 2; pk = False
         for w in words:
             if w.startswith('*'): pk = True
-            ww = w.replace('*', ''); d.text((x, y), ww, font=f, fill=PINK if pk else DARK); x += d.textlength(ww + ' ', font=f)
+            ww = w.replace('*', ''); d.text((x, y), ww, font=f, fill=pink if pk else col); x += d.textlength(ww + ' ', font=f)
             if w.rstrip(',.?!…»:—').endswith('*'): pk = False
-        if e: c.paste(e, (int(x + 2), int(y + sz * 0.08)), e)
+        if e: (c.alpha_composite(e, (int(x + 2), int(y + sz * 0.08))) if c.mode == 'RGBA' else c.paste(e, (int(x + 2), int(y + sz * 0.08)), e))
         y += int(sz * (1.32 if bold else 1.38))
     return y
 def card(c, im, x, y, w, rad=0, sh=26):
@@ -50,16 +55,21 @@ def bubble(lines, w=1010):  # повідомлення в стилі скрін�
     return im
 def trim(p, k=7):  # прибрати світлі краї скріна
     im = Image.open(p); return im.crop((k, k, im.width - k, im.height - k))
-# 1 — питання з Директу
-c = bg()
-text(c, [(1, 'Мені *постійно* пишуть', None), (1, 'у Директ', '💌')], 300)
+# 1 — питання з Директу: на фото Світлани (опущене вниз, зверху продовжено стіну), обличчя не закрите
+def foto_bg(p, off, band=320):
+    im = ImageOps.exif_transpose(Image.open(p)).convert('RGB'); im = im.resize((W, round(im.height * W / im.width)), Image.LANCZOS)
+    wall = im.crop((0, 0, W, band)).resize((W, off + band), Image.BICUBIC).filter(ImageFilter.GaussianBlur(30))  # чиста стіна над головою
+    c = Image.new('RGB', (W, H)); c.paste(wall, (0, 0)); ph = Image.new('RGB', (W, H)); ph.paste(wall, (0, 0)); ph.paste(im, (0, off))
+    m = Image.new('L', (1, H), 0); [m.putpixel((0, y), int(255 * min(1, max(0, (y - off) / band)))) for y in range(H)]
+    return Image.composite(ph, c, m.resize((W, H)))
+c = foto_bg(f'{H0}/src_foto1.jpg', 760)
+y = text(c, [(1, 'Мені *постійно* пишуть', None), (1, 'у Директ', '💌')], 170, glow=True)
 dm = Image.open(f'{H0}/src_dm.jpg').crop((20, 0, 1030, 205))  # справжнє повідомлення — лише бульбашка
-MSG = [dm, bubble(['Світлано, а як називається звук', 'пилки у вашому відео?']),
-       bubble(['Де ти знаходиш такі звуки?', 'Дуже атмосферно виходить']),]
-y = 560
-for m in MSG: y = card(c, m, 40, y, 1000, sh=16) + 36
-y = text(c, [(0, 'Найчастіше питання —', None), (0, 'де я беру *звуки* для своїх відео?', '🎧')], y + 70)
-text(c, [(1, 'Розповідаю', '👇')], y + 70)
+MSG = [dm, bubble(['Світлано, а як називається звук', 'пилки у вашому відео?']), bubble(['Де ти знаходиш такі звуки?', 'Дуже атмосферно виходить'])]
+y += 40
+for m in MSG: y = card(c, m, 100, y, 880, sh=16) + 26
+y = text(c, [(0, 'Найчастіше питання —', None), (0, 'де я беру *звуки* для своїх відео?', '🎧')], y + 30, glow=True)
+text(c, [(1, 'Розповідаю', '👇')], y + 20, glow=True)
 c.save(f'{H0}/1.jpg', quality=95)
 # 2 — колаж рілсів
 c = bg()
