@@ -16,6 +16,9 @@ def bg():
     c = Image.new('RGB', (W, H), BG); m = Image.new('L', (W, H), 0); d = ImageDraw.Draw(m)
     d.ellipse((560, -260, 1400, 620), fill=150); d.ellipse((-420, 1350, 460, 2200), fill=120)
     c.paste(Image.new('RGB', (W, H), GLOW), (0, 0), m.filter(ImageFilter.GaussianBlur(120))); return c
+def plate(c, y0, y1, x0=150, x1=930, a=215):  # світла плашка під текстом
+    m = Image.new('L', c.size, 0); ImageDraw.Draw(m).rounded_rectangle((x0, y0, x1, y1), radius=46, fill=a)
+    c.paste((253, 244, 248), (0, 0), m.filter(ImageFilter.GaussianBlur(3)))
 def text(c, lines, y, col=None, pink=None, glow=False):
     """lines: (bold?, 'текст з *рожевим*', емодзі|None) — по центру"""
     col = col or DARK; pink = pink or PINK
@@ -62,14 +65,21 @@ def foto_bg(p, off, band=320):
     c = Image.new('RGB', (W, H)); c.paste(wall, (0, 0)); ph = Image.new('RGB', (W, H)); ph.paste(wall, (0, 0)); ph.paste(im, (0, off))
     m = Image.new('L', (1, H), 0); [m.putpixel((0, y), int(255 * min(1, max(0, (y - off) / band)))) for y in range(H)]
     return Image.composite(ph, c, m.resize((W, H)))
-c = foto_bg(f'{H0}/src_foto1.jpg', 760)
-y = text(c, [(1, 'Мені *постійно* пишуть', None), (1, 'у Директ', '💌')], 170, glow=True)
+# фото в дзеркалі; скріни повідомлень розкидані хаотично (з нахилом) по стіні — не на обличчі й не на фігурі
+def tilt(c, im, cx, cy, w, ang):
+    im = im.convert('RGB'); h = round(im.height * w / im.width); im = im.resize((w, h), Image.LANCZOS); p = 40
+    L = Image.new('RGBA', (w + 2 * p, h + 2 * p), (0, 0, 0, 0)); sh = Image.new('L', L.size, 0)
+    ImageDraw.Draw(sh).rectangle((p, p + 12, p + w, p + h + 12), fill=120); L.paste((60, 40, 50, 255), (0, 0), sh.filter(ImageFilter.GaussianBlur(16)))
+    L.paste(im, (p, p)); L = L.rotate(ang, Image.BICUBIC, expand=True); c.alpha_composite(L, (int(cx - L.width / 2), int(cy - L.height / 2)))
+src = ImageOps.exif_transpose(Image.open(f'{H0}/src_foto_dzerkalo.jpg')).convert('RGB')
+c = ImageOps.fit(src, (W, H), Image.LANCZOS, centering=(0.5, 0.5)).convert('RGBA')
 dm = Image.open(f'{H0}/src_dm.jpg').crop((20, 0, 1030, 205))  # справжнє повідомлення — лише бульбашка
-MSG = [dm, bubble(['Світлано, а як називається звук', 'пилки у вашому відео?']), bubble(['Де ти знаходиш такі звуки?', 'Дуже атмосферно виходить'])]
-y += 40
-for m in MSG: y = card(c, m, 100, y, 880, sh=16) + 26
-y = text(c, [(0, 'Найчастіше питання —', None), (0, 'де я беру *звуки* для своїх відео?', '🎧')], y + 30, glow=True)
-text(c, [(1, 'Розповідаю', '👇')], y + 20, glow=True)
+b2 = bubble(['Світлано, а як називається', 'звук пилки у вашому відео?'], w=720)
+b3 = bubble(['Де ти знаходиш такі звуки?', 'Дуже атмосферно виходить'], w=700)
+for im, cx, cy, w, ang in [(dm, 730, 345, 640, -3), (b2, 800, 1030, 520, 5), (b3, 330, 1690, 540, -3)]: tilt(c, im, cx, cy, w, ang)
+plate(c, 80, 270, 170, 910); text(c, [(1, 'Мені *постійно* пишуть', None), (1, 'у Директ', '💌')], 105)
+plate(c, 1768, 1868, 330, 750); text(c, [(1, 'Розповідаю', '👇')], 1788)
+c = c.convert('RGB')
 c.save(f'{H0}/1.jpg', quality=95)
 # 2 — колаж рілсів
 c = bg()
