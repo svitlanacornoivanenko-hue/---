@@ -69,15 +69,18 @@ def tilt(c, im, cx, cy, w, ang):
     L = Image.new('RGBA', (w + 2 * p, h + 2 * p), (0, 0, 0, 0)); sh = Image.new('L', L.size, 0)
     ImageDraw.Draw(sh).rectangle((p, p + 12, p + w, p + h + 12), fill=120); L.paste((60, 40, 50, 255), (0, 0), sh.filter(ImageFilter.GaussianBlur(16)))
     L.paste(im, (p, p)); L = L.rotate(ang, Image.BICUBIC, expand=True); c.alpha_composite(L, (int(cx - L.width / 2), int(cy - L.height / 2)))
-src = ImageOps.exif_transpose(Image.open(f'{H0}/src_foto_kub.jpg')).convert('RGB')  # фото на кубі (раніше — у дзеркалі)
+src = ImageOps.exif_transpose(Image.open(f'{H0}/src_foto_kafe.jpg')).convert('RGB')  # фото в рожевому кафе (раніше — на кубі, у дзеркалі)
+k = src.width / 1500; bx = tuple(int(v * k) for v in (785, 930, 915, 1120))  # стороння людина на фоні — розмити
+m = Image.new('L', src.size, 0); ImageDraw.Draw(m).rounded_rectangle(bx, radius=int(40 * k), fill=255)
+src = Image.composite(src.filter(ImageFilter.GaussianBlur(int(22 * k))), src, m.filter(ImageFilter.GaussianBlur(int(12 * k))))
 c = ImageOps.fit(src, (W, H), Image.LANCZOS, centering=(0.5, 0.5)).convert('RGBA')
 dm = Image.open(f'{H0}/src_dm.jpg').crop((20, 0, 1030, 205))  # справжнє повідомлення — лише бульбашка
 b2 = bubble(['Світлано, а як називається', 'звук пилки у вашому відео?'], w=720)
 b3 = bubble(['Де ти знаходиш такі звуки?', 'Дуже атмосферно виходить'], w=700)
-for im, cx, cy, w, ang in [(dm, 790, 345, 520, -4), (b2, 855, 520, 410, 3), (b3, 878, 690, 380, -2)]: tilt(c, im, cx, cy, w, ang)  # усі вгорі праворуч, нерівно
-text(c, [(1, 'Мені *постійно* пишуть', None), (1, 'у Директ', '💌')], 105)
+for im, cx, cy, w, ang in [(dm, 790, 250, 520, -4), (b2, 858, 440, 410, 3), (b3, 860, 625, 400, -2)]: tilt(c, im, cx, cy, w, ang)  # усі вгорі праворуч, нерівно
+text(c, [(1, 'Мені *постійно* пишуть', None), (1, 'у Директ', '💌')], 1500)  # на бузковій стіні (вгорі яскрава лампа)
 L = Image.new('RGBA', c.size, (0, 0, 0, 0)); text(L, [(1, 'Розповідаю', '👉')], 900); L = L.crop(L.getbbox())
-L = L.resize((int(L.width * 0.82), int(L.height * 0.82)), Image.LANCZOS); x = 60; y = 1770
+L = L.resize((int(L.width * 0.82), int(L.height * 0.82)), Image.LANCZOS); x = (W - L.width) // 2; y = 1700
 c.alpha_composite(L, (x, y))
 L = L.crop((0, 890, W, 990)); L = L.transform(L.size, Image.AFFINE, (1, 0, -(842 - W / 2), 0, 1, 0)); c.alpha_composite(L, (0, 890))
 c = c.convert('RGB')
