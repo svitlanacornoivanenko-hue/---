@@ -86,9 +86,11 @@ c.alpha_composite(L, (x, y))
 L = L.crop((0, 890, W, 990)); L = L.transform(L.size, Image.AFFINE, (1, 0, -(842 - W / 2), 0, 1, 0)); c.alpha_composite(L, (0, 890))
 c = c.convert('RGB')
 c.save(f'{H0}/1.jpg', quality=95)
-# 2 — колаж рілсів
-c = bg()
-text(c, [(1, 'Звук — це *половина*', None), (1, '*успіху* відео', '🎧')], 230)
+# 2 — колаж рілсів на розмитому фото зйомки (телефон у тримачі + лампи)
+c = ImageOps.fit(ImageOps.exif_transpose(Image.open(f'{H0}/src_foto_zyomka.jpg')).convert('RGB'), (W, H), Image.LANCZOS).filter(ImageFilter.GaussianBlur(38))
+c = Image.blend(c, Image.new('RGB', (W, H), (40, 30, 34)), 0.22).convert('RGBA')
+text(c, [(1, 'Звук — це *половина*', None), (1, '*успіху* відео', '🎧')], 230, glow=True)
+c = c.convert('RGB')
 R5 = [trim(f'{H0}/src_r{i}.jpg') for i in range(1, 6)]
 cw, gap = 312, 22; ch = round(cw * 4 / 3)
 def fit(im):  # обрізати до 3:4, без зміни пропорцій
@@ -97,7 +99,7 @@ def fit(im):  # обрізати до 3:4, без зміни пропорцій
 y0 = 520; xs3 = [(W - 3 * cw - 2 * gap) // 2 + i * (cw + gap) for i in range(3)]; xs2 = [(W - 2 * cw - gap) // 2 + i * (cw + gap) for i in range(2)]
 for i, im in enumerate(R5):
     x, y = (xs3[i], y0) if i < 3 else (xs2[i - 3], y0 + ch + gap); card(c, fit(im), x, y, cw, sh=18)
-text(c, [(0, 'З правильним звуком', None), (0, 'рілси набирають', None), (0, '*великі охоплення*', '🔥')], y0 + 2 * ch + gap + 90)
+c = c.convert('RGBA'); text(c, [(0, 'З правильним звуком', None), (0, 'рілси набирають', None), (0, '*великі охоплення*', '🔥')], y0 + 2 * ch + gap + 90, glow=True); c = c.convert('RGB')
 c.save(f'{H0}/2.jpg', quality=95)
 # 3 — заклик на рілс: розмитий фон з обкладинки, увесь текст над фото (стрілка 👇 показує на рілс)
 cov = Image.open(f'{R}/cover/oblozhka_asmr_zvuky.jpg').convert('RGB')
