@@ -65,7 +65,7 @@ def foto_bg(p, off, band=320):
     c = Image.new('RGB', (W, H)); c.paste(wall, (0, 0)); ph = Image.new('RGB', (W, H)); ph.paste(wall, (0, 0)); ph.paste(im, (0, off))
     m = Image.new('L', (1, H), 0); [m.putpixel((0, y), int(255 * min(1, max(0, (y - off) / band)))) for y in range(H)]
     return Image.composite(ph, c, m.resize((W, H)))
-# фото в дзеркалі; скріни повідомлень розкидані хаотично (з нахилом) по стіні — не на обличчі й не на фігурі
+# фото в дзеркалі; скріни повідомлень — у верхній частині праворуч, нерівно (з нахилом), не на обличчі; «Розповідаю 👉» — гортати далі
 def tilt(c, im, cx, cy, w, ang):
     im = im.convert('RGB'); h = round(im.height * w / im.width); im = im.resize((w, h), Image.LANCZOS); p = 40
     L = Image.new('RGBA', (w + 2 * p, h + 2 * p), (0, 0, 0, 0)); sh = Image.new('L', L.size, 0)
@@ -76,9 +76,12 @@ c = ImageOps.fit(src, (W, H), Image.LANCZOS, centering=(0.5, 0.5)).convert('RGBA
 dm = Image.open(f'{H0}/src_dm.jpg').crop((20, 0, 1030, 205))  # справжнє повідомлення — лише бульбашка
 b2 = bubble(['Світлано, а як називається', 'звук пилки у вашому відео?'], w=720)
 b3 = bubble(['Де ти знаходиш такі звуки?', 'Дуже атмосферно виходить'], w=700)
-for im, cx, cy, w, ang in [(dm, 730, 345, 640, -3), (b2, 800, 1030, 520, 5), (b3, 330, 1690, 540, -3)]: tilt(c, im, cx, cy, w, ang)
+for im, cx, cy, w, ang in [(dm, 800, 350, 520, -4), (b2, 862, 565, 420, 3), (b3, 850, 770, 430, -2)]: tilt(c, im, cx, cy, w, ang)  # усі вгорі праворуч, нерівно
 plate(c, 80, 270, 170, 910); text(c, [(1, 'Мені *постійно* пишуть', None), (1, 'у Директ', '💌')], 105)
-plate(c, 1768, 1868, 330, 750); text(c, [(1, 'Розповідаю', '👇')], 1788)
+L = Image.new('RGBA', c.size, (0, 0, 0, 0)); text(L, [(1, 'Розповідаю', '👉')], 900); L = L.crop(L.getbbox())
+L = L.resize((int(L.width * 0.82), int(L.height * 0.82)), Image.LANCZOS); x = 1040 - L.width; y = 905
+plate(c, y - 22, y + L.height + 22, x - 34, x + L.width + 34); c.alpha_composite(L, (x, y))
+L = L.crop((0, 890, W, 990)); L = L.transform(L.size, Image.AFFINE, (1, 0, -(842 - W / 2), 0, 1, 0)); c.alpha_composite(L, (0, 890))
 c = c.convert('RGB')
 c.save(f'{H0}/1.jpg', quality=95)
 # 2 — колаж рілсів
