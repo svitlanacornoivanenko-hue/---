@@ -15,11 +15,13 @@ def M(sz, wt):
 def emoji(ch, h):
     e = Image.new('RGBA', (160, 160), (0, 0, 0, 0)); ImageDraw.Draw(e).text((10, 10), ch, font=EM, embedded_color=True); e = e.crop(e.getbbox())
     return e.resize((int(e.width * h / e.height), h), Image.LANCZOS)
-def render(lines, y, fn, shade=70):
+def render(lines, y, fn, shade=70, center=False):
     """lines: (текст з *рожевим*, розмір, вага, емодзі|None, обведення) — усе від лівого краю X0"""
     L = Image.new('RGBA', (W, HH), (0, 0, 0, 0)); d = ImageDraw.Draw(L); yy = y; right = X0
     for t, sz, wt, emo, stroke in lines:
-        f = M(sz, wt); x = X0; pk = False
+        f = M(sz, wt); pk = False
+        tw = d.textlength(t.replace('*', ''), font=f) + (int(sz) + 12 if emo else 0)
+        x = (W - tw) / 2 if center else X0; left = x if 'left' not in locals() else min(left, x)
         for w in t.split():
             if w.startswith('*'): pk = True
             ww = w.replace('*', '')
@@ -30,12 +32,12 @@ def render(lines, y, fn, shade=70):
         right = max(right, x); yy += int(sz * 1.25)
     a = L.split()[3]; o = Image.new('RGBA', L.size, (0, 0, 0, 0))
     if shade:
-        g = Image.new('L', L.size, 0); ImageDraw.Draw(g).rounded_rectangle((X0 - 40, y - 30, right + 40, yy + 20), radius=60, fill=shade)
+        g = Image.new('L', L.size, 0); ImageDraw.Draw(g).rounded_rectangle((left - 40, y - 30, right + 40, yy + 20), radius=60, fill=shade)
         s = Image.new('RGBA', L.size, (22, 17, 15, 255)); s.putalpha(g.filter(ImageFilter.GaussianBlur(40))); o.alpha_composite(s)
     s = Image.new('RGBA', L.size, (0, 0, 0, 255)); s.putalpha(a.filter(ImageFilter.GaussianBlur(8)).point(lambda v: int(v * 0.55))); o.alpha_composite(s)
     o.alpha_composite(L); o.save(fn)
-BIG = [(0.0, 8.65, [('ASMR', 86, 900, None, 4), ('звуки для', 36, 700, None, 0), ('*манікюрних*', 36, 700, None, 0), ('відео', 36, 700, '🎧', 0)]),
-       (8.65, END, [('«ЗВУК»', 68, 900, None, 4), ('пиши', 36, 700, None, 0), ('в *Директ*', 36, 700, '💌', 0)])]
+# Зверху — великий заголовок «ASMR звуки» (весь ролик), ліворуч від відео-вставок
+BIG = [(0.0, END, [('ASMR *звуки*', 84, 900, None, 4), ('для *манікюрних* відео', 38, 700, '🎧', 0)])]
 SUBS = [(0.0, 1.0, ['Звук *пилки*,']), (1.0, 1.95, ['звук *фрези*,']), (1.95, 3.1, ['*розтікання гелю*…']),
         (3.1, 5.9, ['Давно шукаєш ці звуки', 'для своїх *манікюрних відео*?']), (5.9, 8.65, ['Я зібрала *найпопулярніші*', '*звуки* в одному місці']),
         (8.65, 10.1, ['Пиши слово *«ЗВУК»* в Директ']), (10.1, END, ['і забирай *безкоштовно*'])]
@@ -44,9 +46,9 @@ def add(fn, a, b):
     global prev, k
     ins.extend(['-i', fn]); k += 1; fl.append(f"[{prev}][{k}:v]overlay=0:0:enable='between(t,{a},{b})'[o{k}]"); prev = f'o{k}'
 for j, (a, b, lines) in enumerate(BIG):
-    fn = f'{tmp}/b{j}.png'; render(lines, 465, fn, shade=60); add(fn, a, b)
+    fn = f'{tmp}/b{j}.png'; render(lines, 285, fn, shade=60); add(fn, a, b)
 for j, (a, b, lines) in enumerate(SUBS):
-    fn = f'{tmp}/s{j}.png'; render([(t, 42, 700, None, 0) for t in lines], 290 if len(lines) > 1 else 318, fn, shade=60); add(fn, a, b)
+    fn = f'{tmp}/s{j}.png'; render([(t, 46, 700, None, 0) for t in lines], 1690 if len(lines) > 1 else 1720, fn, shade=140, center=True); add(fn, a, b)
 fl.append(f'[{prev}]format=yuv420p[vo]'); fl.append('[0:a]loudnorm=I=-14:TP=-1.5:LRA=11[ao]')
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', SRC, *ins, '-filter_complex', ';'.join(fl), '-map', '[vo]', '-map', '[ao]',
                 '-c:v', 'libx264', '-crf', '19', '-maxrate', '10M', '-bufsize', '20M', '-preset', 'medium', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', OUT], check=True)
