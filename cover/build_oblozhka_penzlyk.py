@@ -14,10 +14,10 @@ L = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
 def center(t, f, y, fill, sp=0):
     tw = sum(d.textlength(ch, font=f) for ch in t) + sp * (len(t) - 1); xx = (W - tw) / 2
     for ch in t: d.text((xx, y), ch, font=f, fill=fill); xx += d.textlength(ch, font=f) + sp
-center('ASMR-звуки', P(124), 1370, PINK)
-center('ДЛЯ МАНІКЮРНИХ ВІДЕО', M(48, 800), 1530, WHITE, 8)
-d.line(((W - 380) / 2, 1612, (W + 380) / 2, 1612), fill=(255, 255, 255, 200), width=2)
-center('пилка · фреза · гель', M(32, 500), 1626, WHITE, 3)
+center('Канал', P(130), 1360, PINK)
+center('З ASMR-ЗВУКАМИ', M(58, 800), 1525, WHITE, 10)
+d.line(((W - 380) / 2, 1610, (W + 380) / 2, 1610), fill=(255, 255, 255, 200), width=2)
+center('БЕЗКОШТОВНО', M(38, 700), 1628, PINK, 9)
 sh = L.split()[3].filter(ImageFilter.GaussianBlur(10)).point(lambda v: int(v * 0.7))
 c = Image.composite(Image.new('RGB', (W, H), (0, 0, 0)), c, sh); c.paste(L, (0, 0), L)
 c.save(f'{R}/cover/oblozhka_penzlyk.jpg', quality=95); print('ok')
