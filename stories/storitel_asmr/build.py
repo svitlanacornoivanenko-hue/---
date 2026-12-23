@@ -88,5 +88,7 @@ c.convert('RGB').save(f'{H0}/3.jpg', quality=95)
 c = photo('src_telefon.jpg', blur=40, dim=0.3)
 y = text(c, [(1, 'Щоб вам не довелося шукати, я створила', None), (1, '*канал* з *понад 40 звуками* для манікюру', '🎁')], 520, bsz=38)
 y = card(c, Image.open(f'{H0}/src_kanal.jpg'), 60, y + 80, 960)
-text(c, [(1, 'Пиши *«ЗВУК»* у Директ', None), (0, 'і забирай канал *безкоштовно*', '💌')], y + 100, bsz=46, rsz=38)
+y = text(c, [(1, 'Пиши', None)], y + 90, bsz=46)
+y = text(c, [(1, '*«ЗВУК»*', None)], y - 6, bsz=130)  # велике слово, щоб кидалось в очі
+text(c, [(1, 'у Директ', None), (0, 'і забирай канал *безкоштовно*', '💌')], y + 4, bsz=46, rsz=38)
 c.convert('RGB').save(f'{H0}/4.jpg', quality=95); print('ok')
