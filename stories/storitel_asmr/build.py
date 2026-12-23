@@ -27,11 +27,11 @@ def line(d, L, t, y, sz, wt, col, pink, x=None, emo=None):
         ww = w.replace('*', ''); d.text((xx, y), ww, font=f, fill=pink if pk else col); xx += d.textlength(ww + ' ', font=f)
         if w.rstrip(',.?!…»:—').endswith('*'): pk = False
     if e: L.alpha_composite(e, (int(xx + 2), int(y + sz * 0.1)))
-def text(c, lines, y, white=True, shade=0):
+def text(c, lines, y, white=True, shade=0, bsz=56, rsz=42):
     """lines: (bold?, текст з *рожевим*, емодзі) — по центру; біле з м'якою тінню (стиль сторіс №1) або темне"""
     L = Image.new('RGBA', c.size, (0, 0, 0, 0)); d = ImageDraw.Draw(L); y0 = y
     for bold, t, emo in lines:
-        sz = 56 if bold else 42; line(d, L, t, y, sz, 800 if bold else 500, WH if white else DARK, LPINK if white else PINK, emo=emo)
+        sz = bsz if bold else rsz; line(d, L, t, y, sz, 800 if bold else 500, WH if white else DARK, LPINK if white else PINK, emo=emo)
         y += int(sz * (1.3 if bold else 1.36))
     if shade:
         g = Image.new('L', c.size, 0); ImageDraw.Draw(g).rounded_rectangle((60, y0 - 34, W - 60, y + 14), radius=60, fill=shade)
@@ -48,29 +48,29 @@ def card(c, im, x, y, w, rad=28):
 
 # 1 — питання
 c = photo('src_telefon.jpg')
-text(c, [(1, 'А ви теж *залипаєте*', None), (1, 'на відео, де звучить', None), (1, '*ASMR*, а не музика?', '🎧')], 150)
+text(c, [(1, 'А ви теж *залипаєте* на відео,', None), (1, 'де звучить *ASMR*, а не музика?', '🎧')], 160, bsz=44)
 c.convert('RGB').save(f'{H0}/1.jpg', quality=95)
 
 # 2 — схема способів
 c = photo('src_zyomka_nigot.jpg', blur=40, dim=0.3); d = ImageDraw.Draw(c)
-y = text(c, [(1, 'Коли я почала шукати,', None), (1, '*де інші майстри беруть*', None), (1, '*ці звуки*', '🤔')], 330)
-y += 60; pill = (240, y, 840, y + 96); d.rounded_rectangle(pill, radius=48, fill=(255, 255, 255, 245))
+y = text(c, [(1, 'Коли я почала шукати, *де інші*', None), (1, '*майстри беруть ці звуки*', '🤔')], 360, bsz=44)
+y += 60; pill = (240, y, 840, y + 96); d.rectangle(pill, fill=(255, 255, 255, 245))
 f = M(40, 800); t = 'Способів багато:'; d.text(((W - d.textlength(t, font=f)) / 2, y + 24), t, font=f, fill=DARK)
 WAYS = [('🔍', 'Пошук в інтернеті', 'довго шукати й скачувати'), ('📥', 'Скачати з Telegram', 'треба знайти канал і файл'), ('📱', 'Запис екрана', 'гірша якість і зайві звуки')]
 ny = y + 160; lx = 150; d.line((lx, y + 96, lx, ny + 2 * 200 + 80), fill=(255, 255, 255, 230), width=5)
 for i, (em, ti, no) in enumerate(WAYS):
     yy = ny + i * 200; d.line((lx, yy + 80, 210, yy + 80), fill=(255, 255, 255, 230), width=5)
-    d.rounded_rectangle((210, yy, 1000, yy + 160), radius=36, fill=(255, 255, 255, 240))
+    d.rectangle((210, yy, 1000, yy + 160), fill=(255, 255, 255, 240))
     e = emoji(em, 62); c.alpha_composite(e, (245, yy + 48))
     d.text((340, yy + 30), ti, font=M(42, 800), fill=DARK); d.text((340, yy + 90), no, font=M(32, 500), fill=(120, 100, 108, 255))
     x = emoji('❌', 40); c.alpha_composite(x, (940, yy + 20))
-text(c, [(0, '…але все це *довго*', None), (0, 'і не завжди якісно', '🙈')], ny + 3 * 200 + 50)
+text(c, [(0, '…але все це *довго*', None), (0, 'і не завжди якісно', '🙈')], ny + 3 * 200 + 50, rsz=40)
 c.convert('RGB').save(f'{H0}/2.jpg', quality=95)
 
 # 3 — CapCut
 c = photo('src_zyomka_nigot.jpg', blur=0, dim=0.0)
 c = c.filter(ImageFilter.GaussianBlur(40)); c = Image.blend(c, Image.new('RGBA', (W, H), (36, 26, 30, 255)), 0.3); d = ImageDraw.Draw(c)
-y = text(c, [(1, 'Найлегший спосіб —', None), (1, '*готові ASMR-звуки*', None), (1, 'прямо в CapCut', '✨')], 280)
+y = text(c, [(1, 'Найлегший спосіб — *готові*', None), (1, '*ASMR-звуки* прямо в CapCut', '✨')], 320, bsz=46)
 def capcut2():  # скрін «Аудіо» без спливаючої підказки над «Видобути»
     im = Image.open(f'{H0}/src_capcut_2.jpg').convert('RGB'); bg = im.getpixel((20, 20)); ImageDraw.Draw(im).rectangle((88, 8, 252, 50), fill=bg); return im
 def step(n, im, y, hl):  # картка-скрін з рожевою рамкою навколо потрібної вкладки
@@ -81,12 +81,12 @@ def step(n, im, y, hl):  # картка-скрін з рожевою рамко�
 y = step(1, Image.open(f'{H0}/src_capcut_1.jpg'), y + 90, (245, 350))
 d.polygon([(W / 2 - 34, y + 40), (W / 2 + 34, y + 40), (W / 2, y + 90)], fill=LPINK); d.rectangle((W / 2 - 8, y + 10, W / 2 + 8, y + 44), fill=LPINK)
 y = step(2, capcut2(), y + 130, (418, 575))
-text(c, [(0, 'Без скачування і без запису —', None), (0, 'просто знайди і додай', None), (0, 'у відео', '💅')], y + 90)
+text(c, [(0, 'Без скачування і без запису —', None), (0, 'просто знайди і додай у відео', '💅')], y + 90, rsz=38)
 c.convert('RGB').save(f'{H0}/3.jpg', quality=95)
 
 # 4 — заклик на канал
 c = photo('src_telefon.jpg', blur=40, dim=0.3)
-y = text(c, [(0, 'А щоб вам не довелося шукати —', None), (1, 'я створила *канал*,', None), (1, 'де вже *понад 40 звуків*', '🎁'), (0, 'для відео манікюру', None)], 470)
+y = text(c, [(1, 'Щоб вам не довелося шукати, я створила', None), (1, '*канал* з *понад 40 звуками* для манікюру', '🎁')], 520, bsz=38)
 y = card(c, Image.open(f'{H0}/src_kanal.jpg'), 60, y + 80, 960)
-text(c, [(1, 'Пиши *«ЗВУК»* у Директ', None), (0, 'і забирай канал *безкоштовно*', '💌')], y + 110)
+text(c, [(1, 'Пиши *«ЗВУК»* у Директ', None), (0, 'і забирай канал *безкоштовно*', '💌')], y + 100, bsz=46, rsz=38)
 c.convert('RGB').save(f'{H0}/4.jpg', quality=95); print('ok')
