@@ -1,4 +1,4 @@
-# Обкладинка «Підсумки 2026» (стиль «курсив») на фото з рожевим бантом
+# Обкладинка «Моменти життя в 2026» (стиль «курсив») на фото з рожевим бантом
 import os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
 H = os.path.dirname(os.path.abspath(__file__)); F = os.path.join(H, '..', 'styl', 'fonts'); W, HH = 1080, 1920
@@ -11,8 +11,8 @@ L = Image.new('RGBA', c.size, (0, 0, 0, 0)); d = ImageDraw.Draw(L)
 def ctext(y, t, f, col, sp=0):
     w = sum(d.textlength(ch, font=f) for ch in t) + sp * (len(t) - 1); x = (W - w) / 2
     for ch in t: d.text((x, y), ch, font=f, fill=col); x += d.textlength(ch, font=f) + sp
-ctext(110, 'Підсумки', P(150), ROSE)
-ctext(300, '2026 РОКУ', M(64, 700), WH, sp=16)
+ctext(110, 'Моменти', P(150), ROSE)
+ctext(300, 'ЖИТТЯ В 2026', M(62, 700), WH, sp=14)
 d.line((W / 2 - 150, 405, W / 2 + 150, 405), fill=WH, width=3)
 ctext(428, 'вдячна за цей рік', M(36, 500), WH, sp=3)
 s = Image.new('RGBA', c.size, (120, 40, 60, 255)); s.putalpha(L.split()[3].filter(ImageFilter.GaussianBlur(14)).point(lambda v: int(v * 0.35)))
