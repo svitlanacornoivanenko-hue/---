@@ -27,7 +27,7 @@ def line(d, L, t, y, sz, wt, col, pink, x=None, emo=None):
         ww = w.replace('*', ''); d.text((xx, y), ww, font=f, fill=pink if pk else col); xx += d.textlength(ww + ' ', font=f)
         if w.rstrip(',.?!…»:—').endswith('*'): pk = False
     if e: L.alpha_composite(e, (int(xx + 2), int(y + sz * 0.1)))
-def text(c, lines, y, white=True, shade=0, bsz=56, rsz=42, pk=None):
+def text(c, lines, y, white=True, shade=0, bsz=56, rsz=42, pk=None, sh=0.6):
     """lines: (bold?, текст з *рожевим*, емодзі) — по центру; біле з м'якою тінню (стиль сторіс №1) або темне"""
     L = Image.new('RGBA', c.size, (0, 0, 0, 0)); d = ImageDraw.Draw(L); y0 = y
     for bold, t, emo in lines:
@@ -37,7 +37,7 @@ def text(c, lines, y, white=True, shade=0, bsz=56, rsz=42, pk=None):
         g = Image.new('L', c.size, 0); ImageDraw.Draw(g).rounded_rectangle((60, y0 - 34, W - 60, y + 14), radius=60, fill=shade)
         s = Image.new('RGBA', c.size, (22, 17, 15, 255)); s.putalpha(g.filter(ImageFilter.GaussianBlur(40))); c.alpha_composite(s)
     if white:
-        s = Image.new('RGBA', c.size, (20, 14, 16, 255)); s.putalpha(L.split()[3].filter(ImageFilter.GaussianBlur(10)).point(lambda v: int(v * 0.6))); c.alpha_composite(s)
+        s = Image.new('RGBA', c.size, (20, 14, 16, 255)); s.putalpha(L.split()[3].filter(ImageFilter.GaussianBlur(10)).point(lambda v: int(v * sh))); c.alpha_composite(s)
     c.alpha_composite(L); return y
 def card(c, im, x, y, w, rad=28):
     im = im.convert('RGB'); h = round(im.height * w / im.width); im = im.resize((w, h), Image.LANCZOS)
@@ -53,11 +53,11 @@ def photo(name, blur=0, dim=0.0, cy=0.5):
     if dim: c = Image.blend(c, Image.new('RGB', (W, H), (36, 26, 30)), dim)
     return c.convert('RGBA')
 
-ROSE = (214, 64, 120, 255)  # рожевий як у банта — видно на рожевому фоні
+SOFT = (255, 226, 238, 255)  # ніжно-рожевий з сильнішою тінню — читається на рожевому розмитому фоні
 
 # 1 — гачок на розмитому фото з бантом, під текстом місце для опитування
 c = photo('src_bant.jpg', blur=38, dim=0.15, cy=0.7)  # розмитий фон
-text(c, [(1, 'Ви теж зараз *залипаєте*', None), (1, 'на відео з *моментами року*?', '🙈')], 170, bsz=48, pk=ROSE)
+text(c, [(1, 'Ви теж зараз *залипаєте*', None), (1, 'на відео з *моментами року*?', '🙈')], 170, bsz=48, pk=SOFT, sh=0.85)
 c.convert('RGB').save(f'{H0}/1.jpg', quality=95)
 
 # 2 — емоція
@@ -68,7 +68,7 @@ c.convert('RGB').save(f'{H0}/2.jpg', quality=95)
 
 # 3 — заклик з обкладинкою
 c = photo('src_bant.jpg', blur=38, dim=0.15, cy=0.7)
-y = text(c, [(1, 'Вдячна 2026-му за те,', None), (1, 'що він був *саме таким*', '🎄')], 200, bsz=48, pk=ROSE)
+y = text(c, [(1, 'Вдячна 2026-му за те,', None), (1, 'що він був *саме таким*', '🎄')], 200, bsz=48, pk=SOFT, sh=0.85)
 y = text(c, [(0, 'Мої моменти року — вже в рілс', '👇')], y + 20, rsz=40)
 card(c, Image.open(f'{H0}/../../cover/oblozhka_pidsumky_2026.jpg'), 240, y + 70, 600)
 c.convert('RGB').save(f'{H0}/3.jpg', quality=95); print('ok')
